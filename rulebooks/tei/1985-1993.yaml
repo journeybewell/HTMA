@@ -1,0 +1,198 @@
+# htma-patterns rulebook. Content license: CC BY 4.0.
+# Version id follows the PRD. It is this project's label, not a TEI edition number.
+# Level means and ratio ideals are Table 1 of the June/July 1993 TEI newsletter, inside the 1985-1993 era named by the PRD.
+schema_version: "1.0"
+rulebook:
+  id: tei
+  name: "Trace Elements, Inc."
+  version: "1985-1993"
+  effective_from: "1993-06-01"
+  units: mg_percent
+  attribution: "Ratio ideals and level means as published by Trace Elements, Inc."
+citations:
+  - id: tei-ratios
+    title: "HTMA Mineral Ratios"
+    publisher: "Trace Elements, Inc."
+    url: "https://traceelements.com/Docs/newsletternov-dec2010.pdf"
+    accessed: "2026-12-14"
+    locator: "Cited for the later ratio set; this file's numbers are the 1993 table."
+  - id: tei-1993
+    title: "Mineral Imbalance, Endocrines and Hair Tissue Mineral Analysis"
+    publisher: "Trace Elements, Inc."
+    url: "https://traceelements.com/Docs/News%20June-July%2093.pdf"
+    accessed: "2026-12-14"
+    locator: "Table 1, ideal mineral levels and ratios in mg%."
+  - id: tei-1989
+    title: "Utilization of HTMA for Metabolic Typing"
+    publisher: "Trace Elements, Inc."
+    url: "https://www.traceelements.com/Docs/News%20Sept-Oct%2089b.pdf"
+    accessed: "2026-12-14"
+    locator: "Fast metabolism: calcium and magnesium usually below ideal, sodium and potassium usually above ideal."
+  - id: arl-oxidation
+    title: "Oxidation Types"
+    publisher: "Analytical Research Labs"
+    url: "https://arltma.com/oxidation-types/"
+    accessed: "2026-12-14"
+    locator: "Two-ratio definitions of fast, slow, and mixed oxidation."
+ideals:
+  Ca:
+    value: "42"
+    verification: verified
+    citation: tei-1993
+  Mg:
+    value: "6"
+    verification: verified
+    citation: tei-1993
+  Na:
+    value: "24"
+    verification: verified
+    citation: tei-1993
+  K:
+    value: "10"
+    verification: verified
+    citation: tei-1993
+  Cu:
+    value: "2.5"
+    verification: verified
+    citation: tei-1993
+  Zn:
+    value: "20"
+    verification: verified
+    citation: tei-1993
+  P:
+    value: "16"
+    verification: verified
+    citation: tei-1993
+  Fe:
+    value: "2.8"
+    verification: verified
+    citation: tei-1993
+    note: "1993 Table 1 says 2.8. The PRD older column says 2.2; the table is used."
+  Mn:
+    value: "0.15"
+    verification: verified
+    citation: tei-1993
+    note: "1993 Table 1 says 0.15. The PRD older column says 1.5; the table is used."
+  Cr:
+    value: "0.08"
+    verification: verified
+    citation: tei-1993
+  Se:
+    value: "0.08"
+    verification: verified
+    citation: tei-1993
+  Ni:
+    value: "0.20"
+    verification: verified
+    citation: tei-1993
+ratios:
+  Ca_P:
+    numerator: Ca
+    denominator: P
+    ideal: "2.63"
+    verification: verified
+    citation: tei-1993
+    note: "1993 Table 1."
+  Ca_K:
+    numerator: Ca
+    denominator: K
+    ideal: "4.20"
+    verification: verified
+    citation: tei-1993
+    note: "1993 Table 1."
+  Ca_Mg:
+    numerator: Ca
+    denominator: Mg
+    ideal: "7.10"
+    verification: verified
+    citation: tei-1993
+    note: "1993 Table 1. The 2010 newsletter later states 7:1."
+  Na_K:
+    numerator: Na
+    denominator: K
+    ideal: "2.40"
+    verification: verified
+    citation: tei-1993
+    note: "1993 Table 1 lists 2.4."
+  Na_Mg:
+    numerator: Na
+    denominator: Mg
+    ideal: "4.00"
+    verification: verified
+    citation: tei-1993
+    note: "1993 Table 1."
+  Zn_Cu:
+    numerator: Zn
+    denominator: Cu
+    ideal: "8.00"
+    verification: verified
+    citation: tei-1993
+    note: "1993 Table 1."
+  Fe_Cu:
+    numerator: Fe
+    denominator: Cu
+    ideal: "1.12"
+    verification: verified
+    citation: tei-1993
+    note: "1993 Table 1. The 2010 newsletter later states 0.9:1."
+patterns:
+  - id: oxidation.fast
+    name: "Fast Oxidation"
+    category: oxidation
+    severity: notable
+    scientific_status: framework
+    severity_basis: "Editorial mapping. Oxidation type is a primary classification in the ARL article whose two-ratio form is reused here at TEI ratio ideals."
+    description: >
+      This rule reuses the Analytical Research Labs two-ratio definition of fast
+      oxidation at Trace Elements ratio ideals: calcium/potassium less than 4.20
+      and sodium/magnesium greater than 4.00. The TEI 1989 metabolic-typing
+      article instead describes a fast pattern from the four mineral levels.
+      The label names a measurement pattern.
+    citations: [tei-ratios, arl-oxidation]
+    when:
+      all:
+        - ratio: Ca_K
+          op: lt
+          value: "4.20"
+        - ratio: Na_Mg
+          op: gt
+          value: "4.00"
+  - id: oxidation.slow
+    name: "Slow Oxidation"
+    category: oxidation
+    severity: notable
+    scientific_status: framework
+    severity_basis: "Editorial mapping. Oxidation type is a primary classification in the ARL article whose two-ratio form is reused here at TEI ratio ideals."
+    description: >
+      This rule reuses the Analytical Research Labs two-ratio definition of slow
+      oxidation at Trace Elements ratio ideals: calcium/potassium greater than 4.20
+      and sodium/magnesium less than 4.00. The label names a measurement pattern.
+    citations: [tei-ratios, arl-oxidation]
+    when:
+      all:
+        - ratio: Ca_K
+          op: gt
+          value: "4.20"
+        - ratio: Na_Mg
+          op: lt
+          value: "4.00"
+  - id: oxidation.mixed
+    name: "Mixed Oxidation"
+    category: oxidation
+    severity: notable
+    scientific_status: framework
+    severity_basis: "Editorial mapping. Oxidation type is a primary classification in the ARL article whose two-ratio form is reused here at TEI ratio ideals."
+    description: >
+      This rule reuses the Analytical Research Labs definition of mixed oxidation:
+      calcium/potassium and sodium/magnesium on opposite sides of 4.20 and 4.00.
+      A ratio sitting on either ideal matches neither clause. The label names a
+      measurement pattern.
+    citations: [tei-ratios, arl-oxidation]
+    when:
+      any:
+        - all:
+            - {ratio: Ca_K, op: gt, value: "4.20"}
+            - {ratio: Na_Mg, op: gt, value: "4.00"}
+        - all:
+            - {ratio: Ca_K, op: lt, value: "4.20"}
+            - {ratio: Na_Mg, op: lt, value: "4.00"}

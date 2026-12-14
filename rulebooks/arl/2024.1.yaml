@@ -42,6 +42,37 @@ citations:
     accessed: "2026-12-14"
     locator: "Laboratory notes state ideal calcium 40 mg%, magnesium 6 mg%, sodium 25 mg%, potassium 10 mg%. Basic ratios: Ca/Mg 6.67:1, Na/K 2.5:1, Ca/K 4:1, Na/Mg 4.17:1, Zn/Cu 8:1. Results are reported as milligrams percent, meaning milligrams per 100 grams of hair."
 
+  - id: arl-four-lows
+    title: "All-Four-Low Macro Minerals"
+    publisher: "Analytical Research Labs"
+    url: "https://arltma.com/all-four-low-macro-minerals/"
+    accessed: "2026-12-14"
+    locator: "low (below ideal) levels of the first four macro minerals: calcium, magnesium, sodium, and potassium"
+  - id: arl-calcium-shell
+    title: "Calcium Shell"
+    publisher: "Analytical Research Labs"
+    url: "https://arltma.com/calcium-shell/"
+    accessed: "2026-12-14"
+    locator: "When the hair calcium level is above or close to 100 mg%, it is called a calcium shell."
+  - id: arl-sympathetic
+    title: "Autonomic Balance and the Calcium/Phosphorus Ratio"
+    publisher: "Analytical Research Labs"
+    url: "https://arltma.com/autonomic-balance-and-the-calcium-phosphorus-ratio/"
+    accessed: "2026-12-14"
+    locator: "A hair high sodium/potassium ratio indicates sympathetic dominance."
+  - id: wilson-four-highs
+    title: "Four High Electrolytes"
+    publisher: "L.D. Wilson Consultants, Inc."
+    url: "https://www.drlwilson.com/ARTICLES/FOUR%20HIGH%20ELECTROLYTES.htm"
+    accessed: "2026-12-14"
+    locator: "Calcium above about 40 mg%, magnesium greater than 6 mg%, sodium above 25 mg%, potassium greater than 10 mg%."
+  - id: wilson-bowl
+    title: "Double Patterns (The Bowl Pattern)"
+    publisher: "L.D. Wilson Consultants, Inc."
+    url: "https://www.drlwilson.com/ARTICLES/DOUBLE%20PATTERNS.htm"
+    accessed: "2026-12-14"
+    locator: "A calcium/magnesium ratio greater than about 9.5 and a sodium/potassium ratio less than 2.5."
+
 ideals:
   Ca:
     value: "40"
@@ -189,3 +220,90 @@ patterns:
               op: lt
               value: "4.17"
     citations: [arl-oxidation]
+
+  - id: extremes.four_lows
+    name: "Four Lows"
+    category: extremes
+    severity: notable
+    scientific_status: framework
+    severity_basis: "Editorial mapping. The ARL article presents all-four-low macro minerals as a distinct pattern, so the severity is notable."
+    description: >
+      Analytical Research Labs describes all-four-low macro minerals as calcium,
+      magnesium, sodium, and potassium each below ideal. This rule is that
+      comparison. The label names a measurement pattern.
+    when:
+      all:
+        - {level: Ca, op: lt, ideal: true}
+        - {level: Mg, op: lt, ideal: true}
+        - {level: Na, op: lt, ideal: true}
+        - {level: K, op: lt, ideal: true}
+    citations: [arl-four-lows]
+  - id: extremes.four_highs
+    name: "Four Highs"
+    category: extremes
+    severity: notable
+    scientific_status: framework
+    severity_basis: "Editorial mapping. The cited article presents four high electrolytes as a common pattern, so the severity is notable."
+    description: >
+      An article by Lawrence Wilson defines four highs as calcium above about
+      40 mg%, magnesium greater than 6 mg%, sodium above 25 mg%, and potassium
+      greater than 10 mg%. Those figures match the ARL level ideals. This rule
+      compares each level with the rulebook ideal. No ARL page stating this
+      definition was found. The label names a measurement pattern.
+    when:
+      all:
+        - {level: Ca, op: gt, ideal: true}
+        - {level: Mg, op: gt, ideal: true}
+        - {level: Na, op: gt, ideal: true}
+        - {level: K, op: gt, ideal: true}
+    citations: [wilson-four-highs]
+  - id: structure.calcium_shell
+    name: "Calcium Shell"
+    category: structure
+    severity: notable
+    scientific_status: framework
+    severity_basis: "Editorial mapping. ARL presents the calcium shell as an important pattern, so the severity is notable."
+    description: >
+      Analytical Research Labs calls a hair calcium level above or close to
+      100 mg% a calcium shell. This rule uses 100 mg% as that stated figure:
+      calcium greater than or equal to 100. The article does not give a width
+      for close to, so a lower value is not called a shell by this rule. A
+      sex-specific cutoff is not used. The label names a measurement pattern.
+    when:
+      level: Ca
+      op: gte
+      value: "100"
+    citations: [arl-calcium-shell]
+  - id: ans.sympathetic_dominance
+    name: "Sympathetic Dominance"
+    category: ans
+    severity: notable
+    scientific_status: framework
+    severity_basis: "Editorial mapping. The ARL article treats sympathetic dominance as a named pattern, so the severity is notable."
+    description: >
+      An Analytical Research Labs article says a high hair sodium/potassium
+      ratio is the finding it calls sympathetic dominance. This rule treats
+      high as greater than the rulebook sodium/potassium ideal. A potassium
+      level cutoff was not on the page that was checked, so it is not part of
+      this rule. The label names a measurement pattern.
+    when:
+      ratio: Na_K
+      op: gt
+      ideal: true
+    citations: [arl-sympathetic]
+  - id: structure.bowl
+    name: "Bowl Pattern"
+    category: structure
+    severity: notable
+    scientific_status: framework
+    severity_basis: "Editorial mapping. The cited article presents the bowl as a common pattern, so the severity is notable."
+    description: >
+      An article by Lawrence Wilson defines a bowl as a calcium/magnesium ratio
+      greater than about 9.5 together with a sodium/potassium ratio less than
+      2.5. This rule uses 9.5 and 2.5. The source says about 9.5. The label
+      names a measurement pattern.
+    when:
+      all:
+        - {ratio: Ca_Mg, op: gt, value: "9.5"}
+        - {ratio: Na_K, op: lt, value: "2.5"}
+    citations: [wilson-bowl]

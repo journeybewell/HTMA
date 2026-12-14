@@ -36,7 +36,13 @@ def test_arl_rulebook_loads_and_is_discoverable() -> None:
         "oxidation.fast",
         "oxidation.slow",
         "oxidation.mixed",
+        "extremes.four_lows",
+        "extremes.four_highs",
+        "structure.calcium_shell",
+        "ans.sympathetic_dominance",
+        "structure.bowl",
     }
+    assert len(list_rulebooks()) == 3
 
 
 def test_appendix_d_ratios_follow_the_rulebook() -> None:
@@ -51,11 +57,10 @@ def test_appendix_d_ratios_follow_the_rulebook() -> None:
 
 
 def test_oxidation_calls_on_hand_checked_panels() -> None:
-    assert _statuses("appendix_d.json") == {
-        "oxidation.fast": "absent",
-        "oxidation.slow": "present",
-        "oxidation.mixed": "absent",
-    }
+    appendix = _statuses("appendix_d.json")
+    assert appendix["oxidation.fast"] == "absent"
+    assert appendix["oxidation.slow"] == "present"
+    assert appendix["oxidation.mixed"] == "absent"
     assert _statuses("fast.json")["oxidation.fast"] == "present"
     assert _statuses("fast.json")["oxidation.slow"] == "absent"
     assert _statuses("fast.json")["oxidation.mixed"] == "absent"

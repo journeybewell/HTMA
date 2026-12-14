@@ -1,0 +1,11 @@
+{
+  "schema_version": "1.0",
+  "panel_id": "urn:htma:fixture:shell",
+  "units": "mg_percent",
+  "minerals": {
+    "Ca": "120",
+    "Mg": "8",
+    "Na": "12",
+    "K": "4"
+  }
+}

@@ -10,4 +10,6 @@ Interpretation in the Analytical Research Labs literature is mostly about ratios
 - Slow: calcium/potassium greater than 4.00 and sodium/magnesium less than 4.17
 - Mixed: one of the two crossed pairs of those same strict inequalities
 
-A ratio that lands on 4.00 or 4.17 matches none of those clauses. The numbers come from ARL's oxidation article, linked from the rulebook. Other laboratories publish other balance points. Those belong in other rulebooks, not in a silent edit of this one.
+A ratio that lands on 4.00 or 4.17 matches none of those clauses. The numbers come from ARL's oxidation article, linked from the rulebook. Trace Elements publishes different ratio ideals (Ca/K 4.2 and Na/Mg 4 in its 2010 newsletter). Those live in the TEI rulebooks.
+
+The other ARL patterns in this release are four lows (all four macros below ideal), four highs (all four above ideal), a calcium shell at 100 mg%, sympathetic dominance as a sodium/potassium ratio above its ideal, and a bowl (Ca/Mg above 9.5 and Na/K below 2.5). Sex-specific shell cutoffs are not evaluated.

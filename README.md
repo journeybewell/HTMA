@@ -55,4 +55,4 @@ make check
 
 That runs ruff, mypy, import-linter, and pytest. GitHub Actions runs the same checks on Python 3.11 and 3.12.
 
-This tree is milestones M0 through M4: panels and units, ratios, the expression engine, the `arl/2024.1` oxidation rulebook, and the CLI. Later work adds the other patterns, TEI rulebooks, diffing, the chart, and FHIR.
+Shipped rulebooks: `arl/2024.1` (eight patterns), `tei/2020.1`, and `tei/1985-1993`. `uv run htma validate rulebooks/tei/2020.1.yaml` prints the level ideals that are still `needs-source`. Diffing rulebooks is the next command. The chart and FHIR export come after that.
