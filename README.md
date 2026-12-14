@@ -42,6 +42,8 @@ Text and HTML round percent-of-ideal to a whole number. JSON keeps hundredths. E
 
 The TEI oxidation rules are a two-ratio approximation at TEI's Ca/K 4.20 and Na/Mg 4.00 ideals. They are not TEI Fast 1-4 or Slow 1-4, which the 1989 and March-April 2020 newsletters name without numeric cutoffs. `fixtures/golden/susie_tei_difference.json` records a sample the laboratory calls Fast 4. The approximation calls it slow.
 
+`--literature-notes` adds practitioner literature notes to text, HTML, and JSON. Each note is a cited paraphrase of what that source associates with the pattern and which general nutritional approaches it discusses. The section is for qualified practitioners. It is not a diagnosis of the person and it is not an individualized protocol. Patterns with no verified note are named in the output.
+
 ```bash
 uv run htma evaluate fixtures/panels/appendix_d.json --format html -o report.html
 uv run htma evaluate fixtures/panels/susie_sample_tei.json --rulebook tei/2020.1

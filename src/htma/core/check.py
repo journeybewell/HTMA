@@ -8,7 +8,7 @@ from htma.core.elements import SYMBOLS
 from htma.core.expr import find_cycles
 from htma.models.expr import AllOf, AnyOf, Band, Expr, LevelCmp, NotOf, RatioCmp
 from htma.models.issues import Issue
-from htma.models.rulebook import SUPPORTED_SCHEMA, Rulebook
+from htma.models.rulebook import SUPPORTED_SCHEMA, Citation, PatternRule, Rulebook
 
 _PATTERN_ID = re.compile(r"^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$")
 _HASH = re.compile(r"^sha256:[0-9a-f]{64}$")
@@ -17,6 +17,8 @@ _BANNED = re.compile(
     r"|clinical decision support",
     re.IGNORECASE,
 )
+_NOTE_FRAME = re.compile(r"^(ARL|Wilson|TEI) literature (describes|discusses)\b")
+_NOTE_KINDS = frozenset({"association", "approach"})
 
 
 class RulebookError(Exception):
@@ -154,6 +156,79 @@ def _ratios(rulebook: Rulebook, issues: list[Issue]) -> None:
             )
 
 
+def _literature_notes(
+    pattern: PatternRule,
+    *,
+    path: str,
+    issues: list[Issue],
+    citations: dict[str, Citation],
+) -> None:
+    for index, note in enumerate(pattern.literature_notes):
+        note_path = f"{path}.literature_notes[{index}]"
+        if note.kind not in _NOTE_KINDS:
+            issues.append(
+                Issue(
+                    level="error",
+                    path=note_path,
+                    code="bad_literature_note",
+                    message="kind must be association or approach",
+                )
+            )
+        if not note.citation_id:
+            issues.append(
+                Issue(
+                    level="error",
+                    path=note_path,
+                    code="missing_citation",
+                    message="every literature note requires a citation",
+                )
+            )
+            continue
+        citation = citations.get(note.citation_id)
+        if not isinstance(citation, Citation):
+            issues.append(
+                Issue(
+                    level="error",
+                    path=note_path,
+                    code="unknown_citation",
+                    message=f"unknown citation {note.citation_id}",
+                )
+            )
+            continue
+        if not citation.title or not citation.url or citation.accessed is None:
+            issues.append(
+                Issue(
+                    level="error",
+                    path=note_path,
+                    code="incomplete_citation",
+                    message="a literature note citation needs a title, URL, and accessed date",
+                )
+            )
+        if not note.text.strip() or _NOTE_FRAME.match(note.text.strip()) is None:
+            issues.append(
+                Issue(
+                    level="error",
+                    path=note_path,
+                    code="bad_literature_note",
+                    message=(
+                        "a literature note must start with "
+                        "'ARL literature describes' or the Wilson or TEI form"
+                    ),
+                )
+            )
+        if _BANNED.search(note.text):
+            issues.append(
+                Issue(
+                    level="error",
+                    path=note_path,
+                    code="prohibited_language",
+                    message=(
+                        "prohibited phrase; notes describe the source, not a person or a protocol"
+                    ),
+                )
+            )
+
+
 def _patterns(rulebook: Rulebook, issues: list[Issue]) -> None:
     known_citations = {item.id for item in rulebook.citations}
     known_ratios = {item.id for item in rulebook.ratios}
@@ -217,6 +292,12 @@ def _patterns(rulebook: Rulebook, issues: list[Issue]) -> None:
                     )
                 )
                 break
+        _literature_notes(
+            pattern,
+            path=path,
+            issues=issues,
+            citations={item.id: item for item in rulebook.citations},
+        )
         _walk_expr(
             pattern.when,
             path=f"{path}.when",

@@ -178,6 +178,21 @@ patterns:
           op: gt
           value: "4.17"
     citations: [arl-oxidation]
+    literature_notes:
+      - citation: arl-oxidation
+        kind: association
+        text: >
+          ARL literature describes fast oxidation as a hair calcium/potassium
+          ratio less than 4.00 and a hair sodium/magnesium ratio greater than
+          4.17, and associates that configuration with an alarm stage of stress
+          and with excessive thyroid and adrenal activity.
+      - citation: arl-oxidation
+        kind: approach
+        text: >
+          ARL literature discusses, as a general approach for the fast oxidation
+          pattern, a diet higher in fats and oils and lower in sugars, and a
+          greater emphasis on copper, zinc, choline, inositol, calcium,
+          magnesium, and vitamins A and D.
   - id: oxidation.slow
     name: "Slow Oxidation"
     category: oxidation
@@ -198,6 +213,21 @@ patterns:
           op: lt
           value: "4.17"
     citations: [arl-oxidation]
+    literature_notes:
+      - citation: arl-oxidation
+        kind: association
+        text: >
+          ARL literature describes slow oxidation as a hair calcium/potassium
+          ratio greater than 4.00 and a hair sodium/magnesium ratio less than
+          4.17, and associates that configuration with a resistance or
+          exhaustion stage of stress and with decreased adrenal and thyroid
+          activity.
+      - citation: arl-oxidation
+        kind: approach
+        text: >
+          ARL literature discusses, as a general approach for the slow oxidation
+          pattern, more protein and less fat in the diet, and a greater
+          emphasis on B-complex vitamins and vitamins C and E, with little copper.
   - id: oxidation.mixed
     name: "Mixed Oxidation"
     category: oxidation
@@ -227,6 +257,20 @@ patterns:
               op: lt
               value: "4.17"
     citations: [arl-oxidation]
+    literature_notes:
+      - citation: arl-oxidation
+        kind: association
+        text: >
+          ARL literature describes mixed oxidation as the calcium/potassium and
+          sodium/magnesium ratios on opposite sides of 4.00 and 4.17, and
+          associates it with a temporary state.
+      - citation: arl-oxidation
+        kind: approach
+        text: >
+          ARL literature discusses a nutritional balancing program as the
+          general approach under which mixed oxidation changes toward fast or
+          slow oxidation. The page does not publish a separate diet for mixed
+          oxidation.
 
   - id: extremes.four_lows
     name: "Four Lows"
@@ -245,6 +289,19 @@ patterns:
         - {level: Na, op: lt, ideal: true}
         - {level: K, op: lt, ideal: true}
     citations: [arl-four-lows]
+    literature_notes:
+      - citation: arl-four-lows
+        kind: association
+        text: >
+          ARL literature describes four low macro minerals as calcium,
+          magnesium, sodium, and potassium each below ideal, and associates the
+          pattern with exhaustion and with depleted calcium and magnesium
+          reserves.
+      - citation: arl-four-lows
+        kind: approach
+        text: >
+          ARL literature discusses calcium, magnesium, and zinc, and a smaller
+          nutritional program, as the general approach for this pattern.
   - id: extremes.four_highs
     name: "Four Highs"
     category: extremes
@@ -264,6 +321,20 @@ patterns:
         - {level: Na, op: gt, ideal: true}
         - {level: K, op: gt, ideal: true}
     citations: [wilson-four-highs]
+    literature_notes:
+      - citation: wilson-four-highs
+        kind: association
+        text: >
+          Wilson literature describes four highs as calcium above about 40 mg%,
+          magnesium greater than 6 mg%, sodium above 25 mg%, and potassium
+          greater than 10 mg%, and associates the pattern with underlying slow
+          oxidation plus an alarm reaction.
+      - citation: wilson-four-highs
+        kind: approach
+        text: >
+          Wilson literature discusses moving the diet toward a slow-oxidizer
+          diet and limiting speed-up nutrient therapy as the general approach
+          for this pattern.
   - id: structure.calcium_shell
     name: "Calcium Shell"
     category: structure
@@ -281,6 +352,21 @@ patterns:
       op: gte
       value: "100"
     citations: [arl-calcium-shell]
+    literature_notes:
+      - citation: arl-calcium-shell
+        kind: association
+        text: >
+          ARL literature describes a calcium shell as a hair calcium level above
+          or close to 100 mg%, and associates a very high hair calcium level
+          with slow oxidation and with a tendency toward psychological
+          withdrawal.
+      - citation: arl-calcium-shell
+        kind: approach
+        text: >
+          ARL literature discusses correction of slow oxidation, support of
+          adrenal and thyroid activity, attention to copper balance, calcium and
+          magnesium, rest, and gentle rather than excessive exercise, as general
+          approaches for this pattern.
   - id: ans.sympathetic_dominance
     name: "Sympathetic Dominance"
     category: ans
@@ -298,6 +384,18 @@ patterns:
       op: gt
       ideal: true
     citations: [arl-sympathetic]
+    literature_notes:
+      - citation: arl-sympathetic
+        kind: association
+        text: >
+          ARL literature describes a high hair sodium/potassium ratio as the
+          finding it calls sympathetic dominance.
+      - citation: arl-sympathetic
+        kind: approach
+        text: >
+          ARL literature discusses nutritional balancing programs that include
+          dietary and lifestyle measures. The page does not publish a
+          pattern-specific nutrient list for sympathetic dominance.
   - id: structure.bowl
     name: "Bowl Pattern"
     category: structure
@@ -314,3 +412,17 @@ patterns:
         - {ratio: Ca_Mg, op: gt, value: "9.5"}
         - {ratio: Na_K, op: lt, value: "2.5"}
     citations: [wilson-bowl]
+    literature_notes:
+      - citation: wilson-bowl
+        kind: association
+        text: >
+          Wilson literature describes a bowl as a calcium/magnesium ratio
+          greater than about 9.5 and a sodium/potassium ratio less than 2.5,
+          and associates the pattern with feeling stuck and with an energy
+          deficiency.
+      - citation: wilson-bowl
+        kind: approach
+        text: >
+          Wilson literature discusses more cooked vegetables, daily animal
+          protein, and a digestive aid as the general nutritional approach for
+          this pattern.

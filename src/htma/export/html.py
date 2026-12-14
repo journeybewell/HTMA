@@ -6,7 +6,7 @@ from pathlib import Path
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 
 from htma.core.expr import DEFAULT_NEAR_FRACTION
-from htma.export.text import comparison_sentence, near_note, whole_percent
+from htma.export.text import comparison_sentence, literature_payload, near_note, whole_percent
 from htma.models.results import EvaluationResult
 from htma.models.rulebook import Rulebook
 
@@ -21,6 +21,7 @@ def render_html(
     rulebook: Rulebook | None = None,
     agreement: list[str] | None = None,
     near_fraction: Decimal = DEFAULT_NEAR_FRACTION,
+    literature_notes: bool = False,
 ) -> str:
     """Render a printable chart. Meaning is in the text, not only in color."""
     template = _ENV.get_template("report.html.j2")
@@ -62,6 +63,9 @@ def render_html(
         findings=findings,
         agreement=agreement or [],
         near_note=near_note(near_fraction),
+        literature_block=(
+            literature_payload(result, rulebook) if literature_notes and rulebook else None
+        ),
     )
 
 

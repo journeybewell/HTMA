@@ -15,7 +15,7 @@ from htma.core.units import parse_unit
 from htma.models.expr import Expr
 from htma.models.issues import Issue
 from htma.models.ratios import RatioSpec
-from htma.models.rulebook import Citation, Ideal, PatternRule, Rulebook
+from htma.models.rulebook import Citation, Ideal, LiteratureNote, PatternRule, Rulebook
 from htma.models.units import Unit
 
 _SEVERITY = {"informational", "notable", "significant"}
@@ -403,6 +403,10 @@ def _patterns(raw: object, issues: list[Issue]) -> list[PatternRule] | None:
             )
             failed = True
             continue
+        notes = _note_list(item.get("literature_notes"), f"{path}.literature_notes", issues)
+        if notes is None:
+            failed = True
+            continue
         built.append(
             PatternRule(
                 id=text_fields["id"] or "",
@@ -414,11 +418,73 @@ def _patterns(raw: object, issues: list[Issue]) -> list[PatternRule] | None:
                 description=text_fields["description"] or "",
                 when=expr,
                 citations=tuple(str(entry) for entry in citations),
+                literature_notes=notes,
             )
         )
     if failed:
         return None
     return built
+
+
+def _note_list(raw: object, path: str, issues: list[Issue]) -> tuple[LiteratureNote, ...] | None:
+    if raw is None:
+        return ()
+    if not isinstance(raw, list):
+        issues.append(
+            Issue(
+                level="error",
+                path=path,
+                code="bad_literature_note",
+                message="literature_notes must be a list",
+            )
+        )
+        return None
+    built: list[LiteratureNote] = []
+    failed = False
+    for index, item in enumerate(raw):
+        note_path = f"{path}[{index}]"
+        if not isinstance(item, dict):
+            issues.append(
+                Issue(
+                    level="error",
+                    path=note_path,
+                    code="bad_literature_note",
+                    message="a literature note must be a mapping",
+                )
+            )
+            failed = True
+            continue
+        citation = item.get("citation")
+        kind = item.get("kind")
+        text = _text(item.get("text"), f"{note_path}.text", issues)
+        if not isinstance(citation, str) or not citation:
+            issues.append(
+                Issue(
+                    level="error",
+                    path=note_path,
+                    code="missing_citation",
+                    message="every literature note requires a citation",
+                )
+            )
+            failed = True
+            continue
+        if kind not in {"association", "approach"}:
+            issues.append(
+                Issue(
+                    level="error",
+                    path=note_path,
+                    code="bad_literature_note",
+                    message="kind must be association or approach",
+                )
+            )
+            failed = True
+        if text is None or kind not in {"association", "approach"}:
+            failed = True
+            continue
+        built.append(LiteratureNote(citation_id=citation, kind=kind, text=text))
+    if failed:
+        return None
+    return tuple(built)
 
 
 def _units(value: object, issues: list[Issue]) -> Unit | None:
