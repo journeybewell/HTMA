@@ -70,6 +70,9 @@ select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
 [tool.ruff.lint.isort]
 known-first-party = ["htma"]
 
+[tool.ruff.lint.per-file-ignores]
+"src/htma/cli/main.py" = ["B008"]
+
 [tool.mypy]
 python_version = "3.11"
 strict = true
@@ -89,6 +92,7 @@ addopts = "--strict-markers"
 [tool.coverage.run]
 source = ["htma"]
 branch = false
+omit = ["src/htma/__main__.py"]
 
 [tool.coverage.report]
 show_missing = true

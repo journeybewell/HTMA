@@ -2,30 +2,57 @@
 
 `htma-patterns` reads a hair tissue mineral analysis (HTMA) panel and reports patterns described in published laboratory literature. Every finding carries the comparison that fired and the source it came from.
 
-The tool reports a reading of a measurement under a named rulebook. It does not identify a condition in a person, and it does not recommend a supplement, a dose, a diet, or a protocol. Hair mineral pattern names are interpretive frameworks. Some of them are contested.
+The tool reports a reading of a measurement under a named rulebook. It does not name a disease in a person, and it does not recommend a supplement, a dose, a diet, or a protocol. Hair mineral pattern names are interpretive frameworks. Some of them are contested. See `SCIENTIFIC_STATUS.md`.
 
-Code is [MIT](LICENSE). Rulebook YAML is [CC BY 4.0](LICENSE-RULEBOOKS). The product requirements are in `PRD.md`.
+Code is [MIT](LICENSE). Rulebook YAML is [CC BY 4.0](LICENSE-RULEBOOKS). The requirements are in `PRD.md`.
 
-## Install
+## Five-minute quickstart
 
-Python 3.11 or newer and [uv](https://docs.astral.sh/uv/).
+You need Python 3.11 or newer and [uv](https://docs.astral.sh/uv/).
 
 ```bash
+git clone https://github.com/journeybewell/HTMA.git
+cd HTMA
 uv sync --all-extras --dev
+uv run htma demo
+uv run htma evaluate fixtures/panels/appendix_d.json --rulebook arl/2024.1
+uv run htma validate rulebooks/arl/2024.1.yaml
+uv run htma list-rulebooks
 ```
 
-Panels are JSON. The engine stores minerals as milligrams percent (mg per 100 g of hair): `1 mg% = 10 ppm = 0.01 mg/g`. Factors live in `src/htma/core/units.py`.
+`demo` prints JSON for a bundled example (the worked panel in `PRD.md` Appendix D). Under `arl/2024.1` that panel is slow oxidation, not fast oxidation. Read the `disclaimer` field before the findings. `validate` also prints ideals that are still marked `needs-source`.
+
+Write an HTML page with `uv run htma evaluate fixtures/panels/appendix_d.json --format html -o report.html`. `--format fhir` is reserved for a later release and exits with code 4.
+
+From Python:
 
 ```python
-from decimal import Decimal
-from htma import load_panel, to_mg_percent
-from htma.models.units import Unit
+from htma import evaluate, to_json
 
-panel, warnings = load_panel("panel.json")
-print(panel.mg_percent("mineral")["Ca"])
-print(to_mg_percent(Decimal("500"), Unit.PPM))  # 50 mg%
+result = evaluate("fixtures/panels/appendix_d.json", "arl/2024.1")
+print(to_json(result))
 ```
 
-`make check` runs ruff, mypy, import-linter, and pytest.
+## What a panel looks like
 
-The command-line quickstart (`htma demo`, `htma evaluate`) is added with the CLI milestone. Until then, use `load_panel`.
+Minerals are JSON numbers in `mg_percent`, `ppm`, or `mg_per_g`. The engine stores milligrams percent (mg per 100 g of hair). `1 mg% = 10 ppm = 0.01 mg/g`. A partial panel is allowed: a pattern that needs a missing mineral is `indeterminate` rather than a crash. `htma validate panel.json --require potassium` names `minerals.potassium` when that value is absent.
+
+## Exit codes
+
+| Code | Meaning |
+|---|---|
+| 0 | Success. Warnings may still be printed. |
+| 1 | The panel or rulebook failed validation. |
+| 2 | The command line was wrong. |
+| 3 | The file or rulebook id was not found. |
+| 4 | That output format is not in this release. |
+
+## Development
+
+```bash
+make check
+```
+
+That runs ruff, mypy, import-linter, and pytest. GitHub Actions runs the same checks on Python 3.11 and 3.12.
+
+This tree is milestones M0 through M4: panels and units, ratios, the expression engine, the `arl/2024.1` oxidation rulebook, and the CLI. Later work adds the other patterns, TEI rulebooks, diffing, the chart, and FHIR.

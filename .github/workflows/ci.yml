@@ -26,3 +26,5 @@ jobs:
         run: uv run lint-imports
       - name: Tests
         run: uv run pytest --cov=htma --cov-report=term-missing --cov-fail-under=90
+      - name: Docs
+        run: uv run mkdocs build --strict

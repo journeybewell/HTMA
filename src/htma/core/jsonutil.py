@@ -11,20 +11,21 @@ from typing import Any
 
 from pydantic import BaseModel
 
-_MARK = "\u0000dec:"
+_OPEN = "~~dec:"
+_CLOSE = "~~"
 
 
 def dumps(model: BaseModel) -> str:
     """Serialize a model to deterministic, pretty JSON ending in a newline."""
     payload = _convert(model.model_dump(mode="python"))
     text = json.dumps(payload, indent=2, ensure_ascii=False)
-    text = re.sub(r'"\u0000dec:([^"]*)"', r"\1", text)
+    text = re.sub(r'"~~dec:(-?\d+(?:\.\d+)?)~~"', r"\1", text)
     return text + "\n"
 
 
 def _convert(value: object) -> Any:
     if isinstance(value, Decimal):
-        return _MARK + format(value, "f")
+        return _OPEN + format(value, "f") + _CLOSE
     if isinstance(value, date):
         return value.isoformat()
     if isinstance(value, Enum):

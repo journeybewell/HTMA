@@ -1,0 +1,14 @@
+site_name: htma-patterns
+site_description: Citable rules engine for patterns described in the HTMA literature.
+docs_dir: docs
+theme:
+  name: material
+nav:
+  - Home: index.md
+  - Domain primer: domain-primer.md
+  - Authoring a rulebook: authoring-a-rulebook.md
+  - Scientific status: scientific-status.md
+  - Contributing: contributing.md
+markdown_extensions:
+  - tables
+strict: true
