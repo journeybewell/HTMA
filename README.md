@@ -1,10 +1,24 @@
 # htma-patterns
 
+[![CI](https://github.com/journeybewell/HTMA/actions/workflows/ci.yml/badge.svg)](https://github.com/journeybewell/HTMA/actions/workflows/ci.yml)
+[![Version](https://img.shields.io/github/v/tag/journeybewell/HTMA?label=version)](https://github.com/journeybewell/HTMA/releases/tag/v0.1.0)
+[![Code license: MIT](https://img.shields.io/badge/code-MIT-blue)](LICENSE)
+[![Rulebooks: CC BY 4.0](https://img.shields.io/badge/rulebooks-CC%20BY%204.0-lightgrey)](LICENSE-RULEBOOKS)
+
 `htma-patterns` reads a hair tissue mineral analysis (HTMA) panel and reports patterns described in published laboratory literature. Every finding carries the comparison that fired and the source it came from.
 
 The tool reports a reading of a measurement under a named rulebook. It does not name a disease in a person, and it does not recommend a supplement, a dose, a diet, or a protocol. Hair mineral pattern names are interpretive frameworks. Some of them are contested. See `SCIENTIFIC_STATUS.md`.
 
 Code is [MIT](LICENSE). Rulebook YAML is [CC BY 4.0](LICENSE-RULEBOOKS). The requirements are in `PRD.md`.
+
+```mermaid
+flowchart LR
+  panel[Panel] --> rulebook[Rulebook]
+  rulebook --> engine[Engine]
+  engine --> json[JSON]
+  engine --> html[HTML]
+  engine --> fhir[FHIR]
+```
 
 ## Five-minute quickstart
 
