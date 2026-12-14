@@ -16,6 +16,8 @@ cd HTMA
 uv sync --all-extras --dev
 uv run htma demo
 uv run htma evaluate fixtures/panels/appendix_d.json --rulebook arl/2024.1
+uv run htma evaluate fixtures/panels/appendix_d.json --format html -o report.html
+uv run htma evaluate fixtures/panels/appendix_d.json --format fhir
 uv run htma validate rulebooks/arl/2024.1.yaml
 uv run htma list-rulebooks
 ```
@@ -45,7 +47,7 @@ Minerals are JSON numbers in `mg_percent`, `ppm`, or `mg_per_g`. The engine stor
 | 1 | The panel or rulebook failed validation. |
 | 2 | The command line was wrong. |
 | 3 | The file or rulebook id was not found. |
-| 4 | That output format is not in this release. |
+| 4 | Reserved. |
 
 ## Development
 
@@ -65,5 +67,5 @@ uv run htma diff arl/2024.1 tei/2020.1 --panel fixtures/panels/appendix_d.json
 uv run htma diff arl/2024.1 tei/2020.1 --panel fixtures/panels/ca_k_4_10.json --format json
 ```
 
-The chart and FHIR export come after this.
+`--format html` writes the mineral chart. `--format fhir` writes a FHIR R4 collection bundle. Version 0.1.0.
 

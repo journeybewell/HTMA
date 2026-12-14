@@ -333,7 +333,7 @@ Requirements are numbered for traceability. Each carries acceptance criteria in 
 
 > *Given* a panel with Ca/K of 4.10
 > *When* diffed between `arl/2024.1` (threshold 4.00) and `tei/2020.1` (threshold 4.20)
-> *Then* the diff reports that Fast Oxidation is present under ARL and absent under TEI, with both threshold values cited.
+> *Then* the diff reports that Fast Oxidation is absent under ARL and present under TEI, with both threshold values cited.
 
 **FR-6.3** The diff output shall be available in both human-readable text and structured JSON.
 

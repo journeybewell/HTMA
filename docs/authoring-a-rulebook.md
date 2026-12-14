@@ -14,3 +14,5 @@ uv run pytest
 ```
 
 Pattern text must describe a measurement. The loader rejects second-person address and wording that tells the reader to take a supplement.
+
+Do not encode a cutoff that depends on sex. Until the expression language has a sex qualifier, that rule stays out of the file. A missing mineral must make the pattern indeterminate, not a guessed status.

@@ -104,8 +104,8 @@ def _finding(
 
 
 def _normalized(panel: Panel) -> NormalizedPanel:
-    minerals = panel.mg_percent("mineral")
-    toxics = panel.mg_percent("toxic")
+    minerals = dict(sorted(panel.mg_percent("mineral").items()))
+    toxics = dict(sorted(panel.mg_percent("toxic").items()))
     reported = {
         item.symbol: ReportedValue(value=item.value, unit=item.unit, source_key=item.source_key)
         for item in sorted(panel.measurements, key=lambda item: item.symbol)
