@@ -13,10 +13,12 @@ import typer
 
 from htma.cli.codes import EXIT_NOT_FOUND, EXIT_UNSUPPORTED, EXIT_VALIDATION
 from htma.core.check import RulebookError
+from htma.core.diff import compare, render_text
 from htma.core.engine import run
 from htma.core.jsonutil import dumps
 from htma.core.panel import PanelError, load_panel
 from htma.export.html import render_html
+from htma.models.issues import Issue
 from htma.rulebook.load import list_rulebooks, load_rulebook, rulebook_roots
 
 app = typer.Typer(
@@ -137,6 +139,45 @@ def _demo_panel() -> Path:
             return candidate
     typer.echo("bundled demo panel is missing", err=True)
     raise typer.Exit(code=EXIT_NOT_FOUND)
+
+
+@app.command()
+def diff(
+    left: str = typer.Argument(..., help="Rulebook id, such as arl/2024.1."),
+    right: str = typer.Argument(..., help="Rulebook id to compare against."),
+    panel: Path | None = typer.Option(
+        None, "--panel", "-p", help="Also compare this panel under both rulebooks."
+    ),
+    output_format: str = typer.Option("text", "--format", "-f", help="text or json."),
+) -> None:
+    """Show ideal, threshold, logic, and presence differences between two rulebooks."""
+    if output_format not in {"text", "json"}:
+        typer.echo("Unknown format. Use text or json.", err=True)
+        raise typer.Exit(code=EXIT_VALIDATION)
+    try:
+        left_book = load_rulebook(left)
+        right_book = load_rulebook(right)
+        loaded = None
+        warnings: list[Issue] = []
+        if panel is not None:
+            loaded, warnings = load_panel(panel)
+    except PanelError as exc:
+        for item in exc.issues:
+            typer.echo(f"error  {item.path or '<panel>'}  {item.message}", err=True)
+        missing = any(item.code == "unreadable" for item in exc.issues)
+        raise typer.Exit(code=EXIT_NOT_FOUND if missing else EXIT_VALIDATION) from exc
+    except FileNotFoundError as exc:
+        typer.echo(str(exc), err=True)
+        raise typer.Exit(code=EXIT_NOT_FOUND) from exc
+    except RulebookError as exc:
+        for item in exc.issues:
+            typer.echo(f"error  {item.path or '<rulebook>'}  {item.message}", err=True)
+        raise typer.Exit(code=EXIT_VALIDATION) from exc
+    report = compare(left_book, right_book, loaded)
+    if warnings:
+        for item in warnings:
+            typer.echo(f"warning  {item.path}  {item.message}", err=True)
+    typer.echo(dumps(report) if output_format == "json" else render_text(report), nl=False)
 
 
 def _validate_rulebook(path: Path) -> None:

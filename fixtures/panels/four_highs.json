@@ -1,0 +1,11 @@
+{
+  "schema_version": "1.0",
+  "panel_id": "urn:htma:fixture:four-highs",
+  "units": "mg_percent",
+  "minerals": {
+    "Ca": "80",
+    "Mg": "10",
+    "Na": "40",
+    "K": "15"
+  }
+}

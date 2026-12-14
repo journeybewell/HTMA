@@ -1,0 +1,11 @@
+{
+  "schema_version": "1.0",
+  "panel_id": "urn:htma:fixture:sympathetic",
+  "units": "mg_percent",
+  "minerals": {
+    "Ca": "40",
+    "Mg": "6",
+    "Na": "30",
+    "K": "10"
+  }
+}

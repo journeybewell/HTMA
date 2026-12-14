@@ -14,4 +14,14 @@ Source checked 2026-12-14: [Oxidation Types](https://arltma.com/oxidation-types/
 
 `severity: notable` on all three is an editorial mapping. ARL presents oxidation type as a primary classification. The `severity_basis` field on each rule says so. The allowed severities are `informational`, `notable`, and `significant`. Words such as critical or urgent are not used.
 
-Ideals marked `needs-source` in `rulebooks/arl/2024.1.yaml` are figures from the product requirements that were not confirmed on a live primary page during authoring. Evaluation output repeats that warning. They are not used by the three oxidation rules.
+| `extremes.four_lows` | `framework` | ARL's all-four-low article: calcium, magnesium, sodium, and potassium each below ideal. |
+| `extremes.four_highs` | `framework` | Lawrence Wilson's four-highs article, using the same four numbers as the ARL ideals. No ARL page with this definition was found. |
+| `structure.calcium_shell` | `framework` | ARL: hair calcium above or close to 100 mg%. The rule uses greater than or equal to 100 because the page gives no width for "close to". Wilson's later 165 mg% (women) / 155 mg% (men), and Eck's above 200 mg%, are different published figures. The sex-specific pair is not encoded. |
+| `ans.sympathetic_dominance` | `framework` | ARL: a high hair sodium/potassium ratio. The rule uses greater than the rulebook Na/K ideal. A potassium cutoff of 4 was not on the page that was checked. |
+| `structure.bowl` | `framework` | Lawrence Wilson: Ca/Mg greater than about 9.5 and Na/K less than 2.5. The rule uses 9.5 and 2.5. |
+
+Trace Elements oxidation rules reuse ARL's two-ratio form at TEI's published ratio ideals (Ca/K 4.20 and Na/Mg 4.00 in both TEI files). TEI's own 1989 article describes fast and slow metabolism from the four levels instead. That difference is stated in the rule text.
+
+`tei/1985-1993` level means are Table 1 of the June/July 1993 newsletter (calcium 42, iron 2.8, manganese 0.15). The PRD's older column says iron 2.2 and manganese 1.5; the table is what this file uses. `tei/2020.1` ratio ideals are the Nov-Dec 2010 newsletter. Its level ideals are the PRD's 2020 column and are marked `needs-source`.
+
+Ideals marked `needs-source` were not confirmed on a live primary page during authoring. Evaluation output repeats that warning.
