@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>HTMA patterns — {{ result.panel_id }}</title>
+  <style>
+    body { font-family: Georgia, serif; max-width: 46rem; margin: 2rem auto; line-height: 1.45; color: #1a1a1a; }
+    h1 { font-size: 1.4rem; }
+    .disclaimer { border: 3px solid #1a1a1a; padding: 0.8rem 1rem; margin: 1rem 0 1.5rem; }
+    table { border-collapse: collapse; width: 100%; margin: 0.5rem 0 1.2rem; }
+    th, td { border: 1px solid #1a1a1a; padding: 0.3rem 0.5rem; text-align: left; vertical-align: top; }
+    .status { font-variant: small-caps; letter-spacing: 0.04em; }
+    a { color: #1a1a1a; }
+    @media print {
+      body { margin: 0.5in; }
+      a { text-decoration: none; }
+    }
+  </style>
+</head>
+<body>
+  <p class="disclaimer">
+    <strong>Disclaimer (version {{ result.disclaimer.version }}).</strong>
+    {{ result.disclaimer.text }}
+  </p>
+  <h1>Patterns under {{ result.rulebook.id }}/{{ result.rulebook.version }}</h1>
+  <p>Panel {{ result.panel_id }}. Engine {{ result.engine_version }}.
+    Values below are milligrams percent. This page has no bar chart; that view comes later.</p>
+
+  <h2>Ratios</h2>
+  <table>
+    <thead><tr><th>Ratio</th><th>Value</th><th>Ideal</th><th>Percent of ideal</th></tr></thead>
+    <tbody>
+    {% for ratio in result.ratios %}
+      <tr>
+        <td>{{ ratio.id }}</td>
+        <td>{{ ratio.value if ratio.value is not none else "not computed" }}</td>
+        <td>{{ ratio.ideal }}</td>
+        <td>{{ ratio.percent_of_ideal if ratio.percent_of_ideal is not none else "—" }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+
+  <h2>Patterns</h2>
+  {% for finding in result.findings %}
+    <h3>{{ finding.name }} — <span class="status">{{ finding.status }}</span></h3>
+    <p>{{ finding.description }}</p>
+    <p>Scientific status: {{ finding.scientific_status }}. Severity: {{ finding.severity }}.</p>
+    <ul>
+    {% for piece in finding.evidence %}
+      <li>{{ piece.expr }} → {{ piece.actual if piece.actual is not none else "missing" }}, {{ "true" if piece.result is true else ("false" if piece.result is false else "indeterminate") }}</li>
+    {% endfor %}
+    </ul>
+    <p>Sources:
+    {% for citation in finding.citations %}
+      <a href="{{ citation.url }}">{{ citation.title }}</a>{% if not loop.last %}; {% endif %}
+    {% endfor %}
+    </p>
+  {% endfor %}
+
+  {% if result.diagnostics %}
+  <h2>Notes</h2>
+  <ul>
+  {% for item in result.diagnostics %}
+    <li>{{ item.level }} {{ item.path }}: {{ item.message }}</li>
+  {% endfor %}
+  </ul>
+  {% endif %}
+</body>
+</html>

@@ -1,0 +1,191 @@
+# htma-patterns rulebook. Content license: CC BY 4.0 (see LICENSE-RULEBOOKS).
+# 2024.1 is this project's version of the encoding, not an edition number issued by ARL.
+# Sources were fetched on 2026-12-14. Values marked needs-source are kept from PRD
+# Appendix A or the domain primer because a live primary page stating that figure was
+# not found. They are not presented as verified.
+#
+# Oxidation uses ARL's strict inequalities. A ratio sitting on 4.00 or 4.17 matches
+# neither side, so it is not fast, not slow, and not mixed.
+schema_version: "1.0"
+
+rulebook:
+  id: arl
+  name: "Analytical Research Labs"
+  version: "2024.1"
+  effective_from: "2024-01-01"
+  units: mg_percent
+  attribution: "Reference ideals and oxidation definitions as published by Analytical Research Labs"
+
+citations:
+  - id: arl-oxidation
+    title: "Oxidation Types"
+    publisher: "Analytical Research Labs"
+    url: "https://arltma.com/oxidation-types/"
+    accessed: "2026-12-14"
+    locator: "Definitions Of The Oxidation Type And The Oxidation Rate"
+  - id: arl-ca-mg
+    title: "Calcium/Magnesium Ratio"
+    publisher: "Analytical Research Labs"
+    url: "https://arltma.com/calcium-magnesium-ratio/"
+    accessed: "2026-12-14"
+    locator: "The ideal calcium/magnesium ratio in an unwashed sample of hair is about 6.67:1"
+  - id: arl-na-mg
+    title: "Sodium and The Adrenal Glands"
+    publisher: "Analytical Research Labs"
+    url: "https://arltma.com/sodium-and-the-adrenal-glands/"
+    accessed: "2026-12-14"
+    locator: "Called the adrenal ratio, we use an ideal ratio of 4.17:1 for sodium/magnesium"
+  - id: arl-sample
+    title: "Hair Tissue Mineral Analysis sample report (Joe Sample)"
+    publisher: "Analytical Research Labs"
+    url: "https://www.biometrixlabs.co.za/wp-content/uploads/2023/07/ARL-HTMA-Profile-2-Hair-Tissue-Mineral-Analysis_Sample.pdf"
+    accessed: "2026-12-14"
+    locator: "Laboratory notes state ideal calcium 40 mg%, magnesium 6 mg%, sodium 25 mg%, potassium 10 mg%. Basic ratios: Ca/Mg 6.67:1, Na/K 2.5:1, Ca/K 4:1, Na/Mg 4.17:1, Zn/Cu 8:1. Results are reported as milligrams percent, meaning milligrams per 100 grams of hair."
+
+ideals:
+  Ca:
+    value: "40"
+    verification: verified
+    citation: arl-sample
+  Mg:
+    value: "6"
+    verification: verified
+    citation: arl-sample
+  Na:
+    value: "25"
+    verification: verified
+    citation: arl-sample
+  K:
+    value: "10"
+    verification: verified
+    citation: arl-sample
+  Cu:
+    value: "2.5"
+    verification: needs-source
+    note: "PRD Appendix A. No primary source confirming this figure was found on 2026-12-14."
+  Zn:
+    value: "20"
+    verification: needs-source
+    note: "PRD Appendix A. No primary source confirming this figure was found on 2026-12-14."
+  P:
+    value: "16"
+    verification: needs-source
+    note: "PRD Appendix A. No primary source confirming this figure was found on 2026-12-14."
+  Fe:
+    value: "3.5"
+    verification: needs-source
+    note: "PRD Appendix A. No primary source confirming this figure was found on 2026-12-14."
+  Mn:
+    value: "0.04"
+    verification: needs-source
+    note: "PRD Appendix A. No primary source confirming this figure was found on 2026-12-14."
+
+ratios:
+  Ca_Mg:
+    numerator: Ca
+    denominator: Mg
+    ideal: "6.67"
+    verification: verified
+    citation: arl-ca-mg
+    note: "The ARL page says about 6.67:1. The sample report says the normal ratio is 6.67:1."
+  Ca_K:
+    numerator: Ca
+    denominator: K
+    ideal: "4.00"
+    verification: verified
+    citation: arl-sample
+  Na_Mg:
+    numerator: Na
+    denominator: Mg
+    ideal: "4.17"
+    verification: verified
+    citation: arl-na-mg
+  Na_K:
+    numerator: Na
+    denominator: K
+    ideal: "2.50"
+    verification: verified
+    citation: arl-sample
+  Zn_Cu:
+    numerator: Zn
+    denominator: Cu
+    ideal: "8.00"
+    verification: verified
+    citation: arl-sample
+  Ca_P:
+    numerator: Ca
+    denominator: P
+    ideal: "2.50"
+    verification: needs-source
+    note: "PRD domain primer lists an ARL Ca/P ideal of 2.50. The newsletter URL checked on 2026-12-14 returned HTTP 404, so this figure is unverified."
+
+patterns:
+  - id: oxidation.fast
+    name: "Fast Oxidation"
+    category: oxidation
+    severity: notable
+    scientific_status: framework
+    severity_basis: "Editorial mapping. ARL presents oxidation type as a primary classification, so the severity is notable rather than informational."
+    description: >
+      Analytical Research Labs defines fast oxidation as a hair calcium/potassium
+      ratio less than 4.00 together with a hair sodium/magnesium ratio greater
+      than 4.17. The published article associates that configuration with an
+      alarm stage of stress. The label names a measurement pattern.
+    when:
+      all:
+        - ratio: Ca_K
+          op: lt
+          value: "4.00"
+        - ratio: Na_Mg
+          op: gt
+          value: "4.17"
+    citations: [arl-oxidation]
+  - id: oxidation.slow
+    name: "Slow Oxidation"
+    category: oxidation
+    severity: notable
+    scientific_status: framework
+    severity_basis: "Editorial mapping. ARL presents oxidation type as a primary classification, so the severity is notable rather than informational."
+    description: >
+      Analytical Research Labs defines slow oxidation as a hair calcium/potassium
+      ratio greater than 4.00 together with a hair sodium/magnesium ratio less
+      than 4.17. The published article associates that configuration with a
+      resistance or exhaustion stage of stress. The label names a measurement pattern.
+    when:
+      all:
+        - ratio: Ca_K
+          op: gt
+          value: "4.00"
+        - ratio: Na_Mg
+          op: lt
+          value: "4.17"
+    citations: [arl-oxidation]
+  - id: oxidation.mixed
+    name: "Mixed Oxidation"
+    category: oxidation
+    severity: notable
+    scientific_status: framework
+    severity_basis: "Editorial mapping. ARL presents mixed oxidation as one of the three oxidation types, so the severity is notable rather than informational."
+    description: >
+      Analytical Research Labs defines mixed oxidation as either a calcium/potassium
+      ratio greater than 4.00 with a sodium/magnesium ratio greater than 4.17, or a
+      calcium/potassium ratio less than 4.00 with a sodium/magnesium ratio less than
+      4.17. A ratio sitting on 4.00 or on 4.17 matches neither clause. The label
+      names a measurement pattern.
+    when:
+      any:
+        - all:
+            - ratio: Ca_K
+              op: gt
+              value: "4.00"
+            - ratio: Na_Mg
+              op: gt
+              value: "4.17"
+        - all:
+            - ratio: Ca_K
+              op: lt
+              value: "4.00"
+            - ratio: Na_Mg
+              op: lt
+              value: "4.17"
+    citations: [arl-oxidation]

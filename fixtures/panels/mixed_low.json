@@ -1,0 +1,6 @@
+{
+  "schema_version": "1.0",
+  "panel_id": "urn:htma:fixture:mixed-low",
+  "units": "mg_percent",
+  "minerals": {"Ca": "20", "Mg": "6", "Na": "10", "K": "10"}
+}

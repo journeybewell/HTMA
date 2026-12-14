@@ -1,0 +1,7 @@
+"""Stable process exit codes."""
+
+EXIT_OK = 0
+EXIT_VALIDATION = 1
+EXIT_USAGE = 2
+EXIT_NOT_FOUND = 3
+EXIT_UNSUPPORTED = 4

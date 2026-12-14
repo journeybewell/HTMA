@@ -1,0 +1,15 @@
+Rulebook content license
+
+YAML files under rulebooks/, and the citation text stored in them, are
+licensed under Creative Commons Attribution 4.0 International (CC BY 4.0):
+
+https://creativecommons.org/licenses/by/4.0/
+
+You may share and adapt the rulebook content if you give appropriate credit,
+link to the license, and indicate changes. Credit the laboratory sources named
+inside each rulebook as well as this project.
+
+The Python package, tests, and documentation other than those YAML files are
+under the MIT license in the LICENSE file. Thresholds and ideal values remain
+attributed to the sources recorded on each rule. This project does not claim
+those figures as original work.

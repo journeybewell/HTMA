@@ -1,0 +1,6 @@
+{
+  "schema_version": "1.0",
+  "panel_id": "urn:htma:fixture:boundary",
+  "units": "mg_percent",
+  "minerals": {"Ca": "40", "Mg": "6", "Na": "25", "K": "10"}
+}

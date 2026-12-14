@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0",
+  "panel_id": "urn:htma:fixture:appendix-d",
+  "collected_on": "2026-11-02",
+  "units": "mg_percent",
+  "lab": {"name": "Analytical Research Labs", "code": "arl"},
+  "minerals": {
+    "Ca": "98.0",
+    "Mg": "4.0",
+    "Na": "11.0",
+    "K": "6.0",
+    "Zn": "14.0",
+    "Cu": "3.8",
+    "P": "10.0"
+  },
+  "provenance": {"source": "prd_appendix_d", "entered_by": "fixture"}
+}
