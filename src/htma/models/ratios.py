@@ -15,6 +15,9 @@ class RatioSpec(BaseModel):
     numerator: str
     denominator: str
     ideal: Decimal
+    low: Decimal | None = None
+    high: Decimal | None = None
+    meaning: str | None = None
     verification: Literal["verified", "needs-source"] = "verified"
     citation_id: str | None = None
     note: str | None = None

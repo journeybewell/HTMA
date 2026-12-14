@@ -20,7 +20,9 @@ Source checked 2026-12-14: [Oxidation Types](https://arltma.com/oxidation-types/
 | `ans.sympathetic_dominance` | `framework` | ARL: a high hair sodium/potassium ratio. The rule uses greater than the rulebook Na/K ideal. A potassium cutoff of 4 was not on the page that was checked. |
 | `structure.bowl` | `framework` | Lawrence Wilson: Ca/Mg greater than about 9.5 and Na/K less than 2.5. The rule uses 9.5 and 2.5. |
 
-Trace Elements oxidation rules reuse ARL's two-ratio form at TEI's published ratio ideals (Ca/K 4.20 and Na/Mg 4.00 in both TEI files). TEI's own 1989 article describes fast and slow metabolism from the four levels instead. That difference is stated in the rule text.
+Trace Elements oxidation rules in this project are a two-ratio approximation. They reuse ARL's two-ratio form at TEI's published ratio ideals (Ca/K 4.20 and Na/Mg 4.00 in both TEI files). They are not TEI Fast 1-4 or Slow 1-4 typing. The September-October 1989 newsletter describes Type 1 from the four levels versus ideal. The March-April 2020 newsletter names Fast and Slow types 2 through 4 and does not publish numeric cutoffs. `fixtures/golden/susie_tei_difference.json` records a TEI sample the laboratory labels Fast 4 with sympathetic dominance. Both TEI rulebooks call that panel slow oxidation under the approximation. ARL also calls sympathetic dominance present.
+
+A finding marked near threshold is within a configurable fraction of its cutoff. The default is 10 percent of the absolute cutoff (`--near-margin 0.10`). That width is a project convention. No source used here publishes it. Present and absent do not change. ARL's calcium shell page says "above or close to 100 mg%" and gives no width, so 98 mg% stays absent and is flagged near threshold at the default.
 
 `tei/1985-1993` level means are Table 1 of the June/July 1993 newsletter (calcium 42, iron 2.8, manganese 0.15). The PRD's older column says iron 2.2 and manganese 1.5; the table is what this file uses. `tei/2020.1` ratio ideals are the Nov-Dec 2010 newsletter. Its level ideals are the PRD's 2020 column and are marked `needs-source`.
 

@@ -59,7 +59,7 @@ def test_validate_list_and_missing_files() -> None:
     rulebook = runner.invoke(app, ["validate", str(ROOT / "rulebooks" / "arl" / "2024.1.yaml")])
     assert rulebook.exit_code == 0
     assert "ideals.Cu" in rulebook.stdout
-    assert "ratios.Ca_P" in rulebook.stdout
+    assert "ratios.Ca_P" not in rulebook.stdout
     missing = runner.invoke(
         app,
         [

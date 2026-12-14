@@ -30,7 +30,7 @@ def test_arl_rulebook_loads_and_is_discoverable() -> None:
     needs = {item.symbol for item in book.ideals if item.verification == "needs-source"}
     assert needs == {"Cu", "Zn", "P", "Fe", "Mn"}
     ratio_needs = {item.id for item in book.ratios if item.verification == "needs-source"}
-    assert ratio_needs == {"Ca_P"}
+    assert ratio_needs == set()
     assert all(pattern.citations for pattern in book.patterns)
     assert {pattern.id for pattern in book.patterns} == {
         "oxidation.fast",

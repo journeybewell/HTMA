@@ -3,11 +3,12 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
+from decimal import Decimal
 from typing import Literal
 
 from htma._version import __version__
 from htma.core.check import RulebookError, validate_rulebook
-from htma.core.expr import Context, Tri, evaluate, evaluation_order
+from htma.core.expr import DEFAULT_NEAR_FRACTION, Context, Tri, evaluate, evaluation_order
 from htma.core.ratios import compute_ratios
 from htma.models.disclaimer import current_disclaimer
 from htma.models.issues import Issue
@@ -36,6 +37,7 @@ def run(
     rulebook: Rulebook,
     *,
     panel_warnings: Sequence[Issue] = (),
+    near_fraction: Decimal = DEFAULT_NEAR_FRACTION,
 ) -> EvaluationResult:
     """Evaluate every pattern. The same inputs always build the same result."""
     problems = validate_rulebook(rulebook)
@@ -62,6 +64,7 @@ def run(
             level_ideals=level_ideals,
             ratio_ideals=ratio_ideals,
             patterns=statuses,
+            near_fraction=near_fraction,
         )
         tri, evidence = evaluate(pattern.when, context)
         status = _STATUS[tri]
@@ -94,6 +97,7 @@ def _finding(
         pattern_id=pattern.id,
         name=pattern.name,
         status=status,
+        near_threshold=any(item.near_threshold for item in evidence),
         severity=pattern.severity,
         scientific_status=pattern.scientific_status,
         description=pattern.description,

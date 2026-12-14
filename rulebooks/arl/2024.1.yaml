@@ -59,7 +59,7 @@ citations:
     publisher: "Analytical Research Labs"
     url: "https://arltma.com/autonomic-balance-and-the-calcium-phosphorus-ratio/"
     accessed: "2026-12-14"
-    locator: "A hair high sodium/potassium ratio indicates sympathetic dominance."
+    locator: "A hair high sodium/potassium ratio indicates sympathetic dominance. The ideal hair calcium/phosphorus ratio is 2.5:1. Below 2.5 is called a sympathetic state and above 2.5 a parasympathetic state."
   - id: wilson-four-highs
     title: "Four High Electrolytes"
     publisher: "L.D. Wilson Consultants, Inc."
@@ -118,6 +118,7 @@ ratios:
     ideal: "6.67"
     verification: verified
     citation: arl-ca-mg
+    meaning: "The ARL sample report calls Ca/Mg the blood-sugar ratio."
     note: "The ARL page says about 6.67:1. The sample report says the normal ratio is 6.67:1."
   Ca_K:
     numerator: Ca
@@ -125,30 +126,36 @@ ratios:
     ideal: "4.00"
     verification: verified
     citation: arl-sample
+    meaning: "The ARL sample report calls Ca/K the thyroid ratio."
   Na_Mg:
     numerator: Na
     denominator: Mg
     ideal: "4.17"
     verification: verified
     citation: arl-na-mg
+    meaning: "The ARL sample report calls Na/Mg the adrenal ratio."
   Na_K:
     numerator: Na
     denominator: K
     ideal: "2.50"
     verification: verified
     citation: arl-sample
+    meaning: "The ARL sample report calls Na/K the life-death ratio. The autonomic page calls a high Na/K sympathetic dominance."
   Zn_Cu:
     numerator: Zn
     denominator: Cu
     ideal: "8.00"
     verification: verified
     citation: arl-sample
+    meaning: "The ARL sample report uses Zn/Cu to compare zinc and copper rather than either level alone."
   Ca_P:
     numerator: Ca
     denominator: P
     ideal: "2.50"
-    verification: needs-source
-    note: "PRD domain primer lists an ARL Ca/P ideal of 2.50. The newsletter URL checked on 2026-12-14 returned HTTP 404, so this figure is unverified."
+    verification: verified
+    citation: arl-sympathetic
+    meaning: "The ARL autonomic page states an ideal hair Ca/P of 2.5 to 1. It calls a ratio below 2.5 a sympathetic state and a ratio above 2.5 a parasympathetic state."
+    note: "Verified on the autonomic page on 2026-12-14. An earlier newsletter URL for this figure returned HTTP 404."
 
 patterns:
   - id: oxidation.fast

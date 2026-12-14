@@ -28,6 +28,12 @@ citations:
     url: "https://www.traceelements.com/Docs/News%20Sept-Oct%2089b.pdf"
     accessed: "2026-12-14"
     locator: "Fast metabolism: calcium and magnesium usually below ideal, sodium and potassium usually above ideal."
+  - id: tei-2020-types
+    title: "The Many Types of Slow and Fast Metabolizers"
+    publisher: "Trace Elements, Inc."
+    url: "https://www.traceelements.com/docs/NewsletterMarch-April2020.pdf"
+    accessed: "2026-12-14"
+    locator: "March-April 2020. Fast and Slow types 1 through 4 are named. Numeric cutoffs are not published."
   - id: arl-oxidation
     title: "Oxidation Types"
     publisher: "Analytical Research Labs"
@@ -137,18 +143,20 @@ ratios:
     note: "1993 Table 1. The 2010 newsletter later states 0.9:1."
 patterns:
   - id: oxidation.fast
-    name: "Fast Oxidation"
+    name: "Fast oxidation (two-ratio approximation)"
     category: oxidation
     severity: notable
     scientific_status: framework
-    severity_basis: "Editorial mapping. Oxidation type is a primary classification in the ARL article whose two-ratio form is reused here at TEI ratio ideals."
+    severity_basis: "Editorial label for a two-ratio approximation. This is not TEI Fast 1-4 or Slow 1-4 typing."
     description: >
-      This rule reuses the Analytical Research Labs two-ratio definition of fast
-      oxidation at Trace Elements ratio ideals: calcium/potassium less than 4.20
-      and sodium/magnesium greater than 4.00. The TEI 1989 metabolic-typing
-      article instead describes a fast pattern from the four mineral levels.
+      This is not Trace Elements Fast 1-4 or Slow 1-4 typing. The September-October
+      1989 newsletter describes Type 1 from the four mineral levels versus ideal,
+      and the March-April 2020 newsletter names Fast and Slow types 2 through 4
+      without publishing numeric cutoffs. This rule only reapplies the Analytical
+      Research Labs two-ratio form at the 2010 Trace Elements ratio ideals:
+      calcium/potassium less than 4.20 and sodium/magnesium greater than 4.00.
       The label names a measurement pattern.
-    citations: [tei-ratios, arl-oxidation]
+    citations: [tei-1989, tei-2020-types, tei-ratios, arl-oxidation]
     when:
       all:
         - ratio: Ca_K
@@ -158,16 +166,20 @@ patterns:
           op: gt
           value: "4.00"
   - id: oxidation.slow
-    name: "Slow Oxidation"
+    name: "Slow oxidation (two-ratio approximation)"
     category: oxidation
     severity: notable
     scientific_status: framework
-    severity_basis: "Editorial mapping. Oxidation type is a primary classification in the ARL article whose two-ratio form is reused here at TEI ratio ideals."
+    severity_basis: "Editorial label for a two-ratio approximation. This is not TEI Fast 1-4 or Slow 1-4 typing."
     description: >
-      This rule reuses the Analytical Research Labs two-ratio definition of slow
-      oxidation at Trace Elements ratio ideals: calcium/potassium greater than 4.20
-      and sodium/magnesium less than 4.00. The label names a measurement pattern.
-    citations: [tei-ratios, arl-oxidation]
+      This is not Trace Elements Fast 1-4 or Slow 1-4 typing. The September-October
+      1989 newsletter describes Type 1 from the four mineral levels versus ideal,
+      and the March-April 2020 newsletter names Fast and Slow types 2 through 4
+      without publishing numeric cutoffs. This rule only reapplies the Analytical
+      Research Labs two-ratio form at the 2010 Trace Elements ratio ideals:
+      calcium/potassium greater than 4.20 and sodium/magnesium less than 4.00.
+      The label names a measurement pattern.
+    citations: [tei-1989, tei-2020-types, tei-ratios, arl-oxidation]
     when:
       all:
         - ratio: Ca_K
@@ -177,17 +189,20 @@ patterns:
           op: lt
           value: "4.00"
   - id: oxidation.mixed
-    name: "Mixed Oxidation"
+    name: "Mixed oxidation (two-ratio approximation)"
     category: oxidation
     severity: notable
     scientific_status: framework
-    severity_basis: "Editorial mapping. Oxidation type is a primary classification in the ARL article whose two-ratio form is reused here at TEI ratio ideals."
+    severity_basis: "Editorial label for a two-ratio approximation. This is not TEI Fast 1-4 or Slow 1-4 typing."
     description: >
-      This rule reuses the Analytical Research Labs definition of mixed oxidation:
-      calcium/potassium and sodium/magnesium on opposite sides of 4.20 and 4.00.
-      A ratio sitting on either ideal matches neither clause. The label names a
-      measurement pattern.
-    citations: [tei-ratios, arl-oxidation]
+      This is not Trace Elements Fast 1-4 or Slow 1-4 typing. The September-October
+      1989 newsletter and the March-April 2020 newsletter describe Fast and Slow
+      subtypes without publishing numeric cutoffs for types 2 through 4. This rule
+      only reapplies the Analytical Research Labs mixed form at the 2010 Trace
+      Elements ratio ideals: calcium/potassium and sodium/magnesium on opposite
+      sides of 4.20 and 4.00. A ratio sitting on either ideal matches neither
+      clause. The label names a measurement pattern.
+    citations: [tei-1989, tei-2020-types, tei-ratios, arl-oxidation]
     when:
       any:
         - all:

@@ -72,7 +72,7 @@
     <li>
       <div class="label">
         <span>{{ row.symbol }} {{ row.value }} mg%</span>
-        <span>{% if row.ideal %}ideal {{ row.ideal }} mg%, {% endif %}{{ row.relation }}</span>
+        <span>{% if row.ideal %}ideal {{ row.ideal }} mg%, {{ row.percent }} percent of ideal, {% endif %}{{ row.relation }}, {{ row.band }}</span>
       </div>
       <div class="track" role="img" aria-label="{{ row.symbol }} {{ row.value }} milligrams percent, {{ row.relation }}">
         <div class="fill" style="width: {{ row.value_pct }}%"></div>
@@ -93,7 +93,7 @@
     <li>
       <div class="label">
         <span>{{ row.symbol }} {{ row.value }} mg%</span>
-        <span>{% if row.ideal %}ideal {{ row.ideal }} mg%, {% endif %}{{ row.relation }}</span>
+        <span>{% if row.ideal %}ideal {{ row.ideal }} mg%, {{ row.percent }} percent of ideal, {% endif %}{{ row.relation }}, {{ row.band }}</span>
       </div>
       <div class="track">
         <div class="fill" style="width: {{ row.value_pct }}%"></div>
@@ -108,14 +108,16 @@
 
   <h2>Ratios</h2>
   <table>
-    <thead><tr><th>Ratio</th><th>Measured</th><th>Ideal</th><th>Percent of ideal</th></tr></thead>
+    <thead><tr><th>Ratio</th><th>Measured</th><th>Ideal</th><th>Percent of ideal</th><th>Band</th><th>Literature meaning</th></tr></thead>
     <tbody>
-    {% for ratio in result.ratios %}
+    {% for ratio in ratio_rows %}
       <tr>
         <td>{{ ratio.id }}</td>
         <td>{{ ratio.value if ratio.value is not none else "not computed" }}</td>
         <td>{{ ratio.ideal }}</td>
-        <td>{{ ratio.percent_of_ideal if ratio.percent_of_ideal is not none else "not computed" }}</td>
+        <td>{{ ratio.percent }}</td>
+        <td>{{ ratio.band }}</td>
+        <td>{{ ratio.meaning }}</td>
       </tr>
     {% endfor %}
     </tbody>
@@ -136,6 +138,33 @@
   {% else %}
     <p>No pattern in this rulebook is present.</p>
   {% endif %}
+
+  <h2>Each finding</h2>
+  {% for finding in findings %}
+    <h3>{{ finding.name }} — {{ finding.status }}{% if finding.near %} (near threshold){% endif %}</h3>
+    <p>{{ finding.description }}</p>
+    <ul>
+    {% for line in finding.lines %}
+      <li>{{ line }}</li>
+    {% endfor %}
+    </ul>
+    <p>Sources:
+    {% for citation in finding.citations %}
+      {% if citation.url %}<a href="{{ citation.url }}">{{ citation.title }}</a>{% else %}{{ citation.title }}{% endif %}{% if not loop.last %}; {% endif %}
+    {% endfor %}
+    </p>
+  {% endfor %}
+
+  {% if agreement %}
+  <h2>Cross-rulebook agreement</h2>
+  <ul>
+  {% for line in agreement %}
+    <li>{{ line }}</li>
+  {% endfor %}
+  </ul>
+  {% endif %}
+
+  <p>{{ near_note }}</p>
 
   <h2>All pattern statuses</h2>
   <table>
