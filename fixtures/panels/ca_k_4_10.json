@@ -1,0 +1,6 @@
+{
+  "schema_version": "1.0",
+  "panel_id": "urn:htma:fixture:ca-k-4-10",
+  "units": "mg_percent",
+  "minerals": {"Ca": "41", "K": "10", "Na": "25", "Mg": "5"}
+}

@@ -55,4 +55,15 @@ make check
 
 That runs ruff, mypy, import-linter, and pytest. GitHub Actions runs the same checks on Python 3.11 and 3.12.
 
-Shipped rulebooks: `arl/2024.1` (eight patterns), `tei/2020.1`, and `tei/1985-1993`. `uv run htma validate rulebooks/tei/2020.1.yaml` prints the level ideals that are still `needs-source`. Diffing rulebooks is the next command. The chart and FHIR export come after that.
+Shipped rulebooks: `arl/2024.1` (eight patterns), `tei/2020.1`, and `tei/1985-1993`. `uv run htma validate rulebooks/tei/2020.1.yaml` prints the level ideals that are still `needs-source`.
+
+Compare two rulebooks, and one panel under both:
+
+```bash
+uv run htma diff arl/2024.1 tei/2020.1
+uv run htma diff arl/2024.1 tei/2020.1 --panel fixtures/panels/appendix_d.json
+uv run htma diff arl/2024.1 tei/2020.1 --panel fixtures/panels/ca_k_4_10.json --format json
+```
+
+The chart and FHIR export come after this.
+
