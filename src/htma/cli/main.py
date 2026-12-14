@@ -7,19 +7,26 @@
 4 the requested output format is not in this release
 """
 
+import sys
+from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
 import typer
 
 from htma.cli.codes import EXIT_NOT_FOUND, EXIT_VALIDATION
 from htma.core.check import RulebookError
-from htma.core.diff import compare, render_text
+from htma.core.diff import compare
+from htma.core.diff import render_text as render_diff
 from htma.core.engine import run
 from htma.core.jsonutil import dumps, dumps_data
 from htma.core.panel import PanelError, load_panel
 from htma.export.fhir import to_fhir
 from htma.export.html import render_html
+from htma.export.text import agreement_lines
+from htma.export.text import render_text as render_report
 from htma.models.issues import Issue
+from htma.models.panel import Panel
+from htma.models.rulebook import Rulebook
 from htma.rulebook.load import list_rulebooks, load_rulebook, rulebook_roots
 
 app = typer.Typer(
@@ -45,14 +52,23 @@ def evaluate(
     rulebook: str = typer.Option(
         "arl/2024.1", "--rulebook", "-r", help="Rulebook id, such as arl/2024.1."
     ),
-    output_format: str = typer.Option("json", "--format", "-f", help="json, html, or fhir."),
+    output_format: str | None = typer.Option(
+        None, "--format", "-f", help="text, json, html, or fhir. Terminal default is text."
+    ),
     output: Path | None = typer.Option(
         None, "--output", "-o", help="Write to this file instead of stdout."
     ),
+    near_margin: str = typer.Option(
+        "0.10",
+        "--near-margin",
+        help="Fraction of the cutoff called near threshold. A project convention.",
+    ),
 ) -> None:
     """Evaluate a panel and print the findings."""
-    if output_format not in {"json", "html", "fhir"}:
-        typer.echo(f"Unknown format {output_format!r}. Use json, html, or fhir.", err=True)
+    chosen = resolve_format(output_format, sys.stdout)
+    fraction = _near_fraction(near_margin)
+    if chosen not in {"text", "json", "html", "fhir"}:
+        typer.echo(f"Unknown format {chosen!r}. Use text, json, html, or fhir.", err=True)
         raise typer.Exit(code=EXIT_VALIDATION)
     try:
         loaded, warnings = load_panel(panel)
@@ -70,11 +86,14 @@ def evaluate(
         for item in exc.issues:
             typer.echo(f"error  {item.path or '<rulebook>'}  {item.message}", err=True)
         raise typer.Exit(code=EXIT_VALIDATION) from exc
-    result = run(loaded, book, panel_warnings=warnings)
-    if output_format == "html":
-        text = render_html(result, book)
-    elif output_format == "fhir":
+    result = run(loaded, book, panel_warnings=warnings, near_fraction=fraction)
+    agreement = _agreement(loaded, book, fraction)
+    if chosen == "html":
+        text = render_html(result, book, agreement=agreement, near_fraction=fraction)
+    elif chosen == "fhir":
         text = dumps_data(to_fhir(result, loaded, book))
+    elif chosen == "text":
+        text = render_report(result, book, agreement=agreement, near_fraction=fraction)
     else:
         text = dumps(result)
     if not text.endswith("\n"):
@@ -114,25 +133,64 @@ def list_rulebooks_cmd() -> None:
 
 @app.command()
 def demo(
-    output_format: str = typer.Option("json", "--format", "-f", help="json, html, or fhir."),
+    output_format: str | None = typer.Option(
+        None, "--format", "-f", help="text, json, html, or fhir. Terminal default is text."
+    ),
+    near_margin: str = typer.Option("0.10", "--near-margin"),
 ) -> None:
     """Evaluate the bundled Appendix D panel under arl/2024.1."""
     panel_path = _demo_panel()
-    if output_format not in {"json", "html", "fhir"}:
-        typer.echo(f"Unknown format {output_format!r}. Use json, html, or fhir.", err=True)
+    chosen = resolve_format(output_format, sys.stdout)
+    fraction = _near_fraction(near_margin)
+    if chosen not in {"text", "json", "html", "fhir"}:
+        typer.echo(f"Unknown format {chosen!r}. Use text, json, html, or fhir.", err=True)
         raise typer.Exit(code=EXIT_VALIDATION)
     panel, warnings = load_panel(panel_path)
     book = load_rulebook("arl/2024.1")
-    result = run(panel, book, panel_warnings=warnings)
-    if output_format == "html":
-        text = render_html(result, book)
-    elif output_format == "fhir":
+    result = run(panel, book, panel_warnings=warnings, near_fraction=fraction)
+    agreement = _agreement(panel, book, fraction)
+    if chosen == "html":
+        text = render_html(result, book, agreement=agreement, near_fraction=fraction)
+    elif chosen == "fhir":
         text = dumps_data(to_fhir(result, panel, book))
+    elif chosen == "text":
+        text = render_report(result, book, agreement=agreement, near_fraction=fraction)
     else:
         text = dumps(result)
     if not text.endswith("\n"):
         text += "\n"
     typer.echo(text, nl=False)
+
+
+def resolve_format(requested: str | None, stream: object) -> str:
+    """Text on a terminal. JSON when stdout is a pipe or a file."""
+    if requested:
+        return requested
+    isatty = getattr(stream, "isatty", None)
+    if callable(isatty) and isatty():
+        return "text"
+    return "json"
+
+
+def _near_fraction(raw: str) -> Decimal:
+    try:
+        value = Decimal(raw)
+    except InvalidOperation as exc:
+        raise typer.BadParameter("near margin must be a decimal fraction") from exc
+    if value < 0:
+        raise typer.BadParameter("near margin must be zero or positive")
+    return value
+
+
+def _agreement(panel: Panel, selected: Rulebook, near_fraction: Decimal) -> list[str]:
+    results = [
+        run(panel, load_rulebook(path), near_fraction=near_fraction) for path in list_rulebooks()
+    ]
+    selected_ref = (selected.id, selected.version)
+    known = any((item.rulebook.id, item.rulebook.version) == selected_ref for item in results)
+    if not known:
+        results.append(run(panel, selected, near_fraction=near_fraction))
+    return agreement_lines(results)
 
 
 def _demo_panel() -> Path:
@@ -183,7 +241,7 @@ def diff(
     if warnings:
         for item in warnings:
             typer.echo(f"warning  {item.path}  {item.message}", err=True)
-    typer.echo(dumps(report) if output_format == "json" else render_text(report), nl=False)
+    typer.echo(dumps(report) if output_format == "json" else render_diff(report), nl=False)
 
 
 def _validate_rulebook(path: Path) -> None:

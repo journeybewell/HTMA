@@ -36,9 +36,17 @@ uv run htma validate rulebooks/arl/2024.1.yaml
 uv run htma list-rulebooks
 ```
 
-`demo` prints JSON for a bundled example (the worked panel in `PRD.md` Appendix D). Under `arl/2024.1` that panel is slow oxidation, not fast oxidation. Read the `disclaimer` field before the findings. `validate` also prints ideals that are still marked `needs-source`.
+In a terminal, `demo` and `evaluate` print a text report. Piping the command, or passing `--format json`, prints JSON. `--format html` and `--format fhir` are the other forms. Under `arl/2024.1` the Appendix D panel is slow oxidation, not fast oxidation. The disclaimer is the first line. `validate` also prints ideals that are still marked `needs-source`.
 
-Write an HTML page with `uv run htma evaluate fixtures/panels/appendix_d.json --format html -o report.html`. `--format fhir` is reserved for a later release and exits with code 4.
+Text and HTML round percent-of-ideal to a whole number. JSON keeps hundredths. Each threshold comparison states the margin, for example `Ca 98 is 2 below the 100 cutoff`. `--near-margin` defaults to `0.10`: a value within 10 percent of the cutoff is marked near threshold. That width is a project convention, not a laboratory tolerance, and it does not change present or absent.
+
+The TEI oxidation rules are a two-ratio approximation at TEI's Ca/K 4.20 and Na/Mg 4.00 ideals. They are not TEI Fast 1-4 or Slow 1-4, which the 1989 and March-April 2020 newsletters name without numeric cutoffs. `fixtures/golden/susie_tei_difference.json` records a sample the laboratory calls Fast 4. The approximation calls it slow.
+
+```bash
+uv run htma evaluate fixtures/panels/appendix_d.json --format html -o report.html
+uv run htma evaluate fixtures/panels/susie_sample_tei.json --rulebook tei/2020.1
+uv run htma diff arl/2024.1 tei/2020.1 --panel fixtures/panels/ca_k_4_10.json
+```
 
 From Python:
 
@@ -81,5 +89,5 @@ uv run htma diff arl/2024.1 tei/2020.1 --panel fixtures/panels/appendix_d.json
 uv run htma diff arl/2024.1 tei/2020.1 --panel fixtures/panels/ca_k_4_10.json --format json
 ```
 
-`--format html` writes the mineral chart. `--format fhir` writes a FHIR R4 collection bundle. Version 0.1.0.
+The diff compares the encoded rules. On the TEI side that is the two-ratio approximation, not TEI Fast 1-4 or Slow 1-4. `--format html` writes the mineral chart. `--format fhir` writes a FHIR R4 collection bundle. Version 0.1.0.
 

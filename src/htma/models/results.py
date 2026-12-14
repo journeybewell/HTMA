@@ -25,6 +25,9 @@ class Evidence(BaseModel):
     expr: dict[str, Payload]
     actual: Decimal | str | None
     result: bool | None
+    cutoff: Decimal | None = None
+    margin: Decimal | None = None
+    near_threshold: bool = False
 
 
 class RulebookRef(BaseModel):
@@ -58,6 +61,7 @@ class Finding(BaseModel):
     pattern_id: str
     name: str
     status: Status
+    near_threshold: bool = False
     severity: Severity
     scientific_status: ScientificStatus
     description: str

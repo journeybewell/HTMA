@@ -322,12 +322,16 @@ def _ratios(raw: object, issues: list[Issue]) -> list[RatioSpec] | None:
             continue
         citation = value.get("citation")
         note = value.get("note")
+        meaning = value.get("meaning")
         built.append(
             RatioSpec(
                 id=ratio_id,
                 numerator=numerator,
                 denominator=denominator,
                 ideal=ideal,
+                low=as_decimal(value.get("low")) if "low" in value else None,
+                high=as_decimal(value.get("high")) if "high" in value else None,
+                meaning=meaning if isinstance(meaning, str) else None,
                 verification=verification,
                 citation_id=citation if isinstance(citation, str) else None,
                 note=note if isinstance(note, str) else None,

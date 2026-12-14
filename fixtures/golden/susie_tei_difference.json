@@ -1,0 +1,32 @@
+{
+  "panel": "fixtures/panels/susie_sample_tei.json",
+  "graph": "https://www.traceelements.com/docs/Graph.pdf",
+  "interpretation": "https://www.traceelements.com/docs/PatientReport.pdf",
+  "lab_stated": {
+    "metabolic_type": "FAST 4",
+    "sympathetic_dominance": true
+  },
+  "note": "TEI Fast 1-4 and Slow 1-4 are not encoded. The 1989 and March-April 2020 newsletters name the types and do not publish numeric cutoffs. The TEI rulebooks apply a two-ratio approximation. This file records the known difference.",
+  "engine": {
+    "tei/2020.1": {
+      "oxidation.fast": "absent",
+      "oxidation.slow": "present",
+      "oxidation.mixed": "absent"
+    },
+    "tei/1985-1993": {
+      "oxidation.fast": "absent",
+      "oxidation.slow": "present",
+      "oxidation.mixed": "absent"
+    },
+    "arl/2024.1": {
+      "oxidation.fast": "absent",
+      "oxidation.slow": "present",
+      "oxidation.mixed": "absent",
+      "extremes.four_lows": "present",
+      "extremes.four_highs": "absent",
+      "structure.calcium_shell": "absent",
+      "ans.sympathetic_dominance": "present",
+      "structure.bowl": "absent"
+    }
+  }
+}

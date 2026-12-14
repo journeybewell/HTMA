@@ -22,6 +22,9 @@ from htma.models.expr import AllOf, AnyOf, Band, Derived, Expr, LevelCmp, NotOf,
 from htma.models.issues import Issue
 from htma.models.results import Evidence
 
+# Share of the cutoff. A project convention, not a published laboratory tolerance.
+DEFAULT_NEAR_FRACTION = Decimal("0.10")
+
 OPS = frozenset({"lt", "lte", "gt", "gte", "eq", "neq"})
 _COMPARE = {
     "lt": lambda left, right: left < right,
@@ -48,6 +51,8 @@ class Context:
     level_ideals: Mapping[str, Decimal]
     ratio_ideals: Mapping[str, Decimal]
     patterns: Mapping[str, str]
+    # Project convention, not a published laboratory tolerance.
+    near_fraction: Decimal = DEFAULT_NEAR_FRACTION
 
 
 def parse_expression(node: object, path: str = "when") -> tuple[Expr | None, list[Issue]]:
@@ -170,6 +175,33 @@ def _combine_any(expr: AnyOf, ctx: Context) -> tuple[Tri, tuple[Evidence, ...]]:
     return Tri.FALSE, tuple(evidence)
 
 
+def _margin(
+    actual: Decimal | None, threshold: Decimal | None, near_fraction: Decimal
+) -> tuple[Decimal | None, bool]:
+    """Return actual minus cutoff, and whether that gap is within the project fraction."""
+    if actual is None or threshold is None:
+        return None, False
+    gap = actual - threshold
+    if threshold == 0:
+        return gap, gap == 0
+    return gap, abs(gap) <= abs(threshold) * near_fraction
+
+
+def _band_edge(actual: Decimal, low: Decimal, high: Decimal) -> tuple[Decimal, Decimal, Decimal]:
+    """Cutoff, signed margin, and distance to the nearer edge."""
+    if actual < low:
+        gap = actual - low
+        return low, gap, -gap
+    if actual > high:
+        gap = actual - high
+        return high, gap, gap
+    to_low = actual - low
+    to_high = high - actual
+    if to_low <= to_high:
+        return low, to_low, to_low
+    return high, -to_high, to_high
+
+
 def _negate(tri: Tri) -> Tri:
     if tri is Tri.TRUE:
         return Tri.FALSE
@@ -181,13 +213,13 @@ def _negate(tri: Tri) -> Tri:
 def _compare_level(expr: LevelCmp, ctx: Context) -> tuple[Tri, tuple[Evidence, ...]]:
     actual = ctx.levels.get(expr.level)
     threshold = ctx.level_ideals.get(expr.level) if expr.ideal else expr.value
-    return _finish(actual, threshold, expr.op, _level_payload(expr))
+    return _finish(actual, threshold, expr.op, _level_payload(expr), ctx.near_fraction)
 
 
 def _compare_ratio(expr: RatioCmp, ctx: Context) -> tuple[Tri, tuple[Evidence, ...]]:
     actual = ctx.ratios.get(expr.ratio)
     threshold = ctx.ratio_ideals.get(expr.ratio) if expr.ideal else expr.value
-    return _finish(actual, threshold, expr.op, _ratio_payload(expr))
+    return _finish(actual, threshold, expr.op, _ratio_payload(expr), ctx.near_fraction)
 
 
 def _finish(
@@ -195,12 +227,23 @@ def _finish(
     threshold: Decimal | None,
     op: str,
     payload: dict[str, Decimal | str | bool | list[Decimal] | None],
+    near_fraction: Decimal,
 ) -> tuple[Tri, tuple[Evidence, ...]]:
+    margin, near = _margin(actual, threshold, near_fraction)
     if actual is None or threshold is None:
-        evidence = Evidence(expr=payload, actual=actual, result=None)
+        evidence = Evidence(
+            expr=payload, actual=actual, result=None, cutoff=threshold, margin=margin
+        )
         return Tri.INDETERMINATE, (evidence,)
     outcome = _COMPARE[op](actual, threshold)
-    evidence = Evidence(expr=payload, actual=actual, result=outcome)
+    evidence = Evidence(
+        expr=payload,
+        actual=actual,
+        result=outcome,
+        cutoff=threshold,
+        margin=margin,
+        near_threshold=near,
+    )
     return (Tri.TRUE if outcome else Tri.FALSE), (evidence,)
 
 
@@ -213,8 +256,19 @@ def _band(expr: Band, ctx: Context) -> tuple[Tri, tuple[Evidence, ...]]:
     if actual is None:
         return Tri.INDETERMINATE, (Evidence(expr=payload, actual=None, result=None),)
     outcome = expr.low <= actual <= expr.high
+    cutoff, margin, distance = _band_edge(actual, expr.low, expr.high)
+    span = max(abs(expr.low), abs(expr.high), Decimal("1"))
     tri = Tri.TRUE if outcome else Tri.FALSE
-    return tri, (Evidence(expr=payload, actual=actual, result=outcome),)
+    return tri, (
+        Evidence(
+            expr=payload,
+            actual=actual,
+            result=outcome,
+            cutoff=cutoff,
+            margin=margin,
+            near_threshold=distance <= span * ctx.near_fraction,
+        ),
+    )
 
 
 def _derived(expr: Derived, ctx: Context) -> tuple[Tri, tuple[Evidence, ...]]:

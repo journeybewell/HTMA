@@ -1,0 +1,35 @@
+{
+  "schema_version": "1.0",
+  "panel_id": "urn:htma:fixture:susie-sample-tei",
+  "collected_on": "2024-01-05",
+  "units": "mg_percent",
+  "lab": {"name": "Trace Elements, Inc.", "code": "tei"},
+  "subject": {"sex": "female"},
+  "minerals": {
+    "Ca": "18",
+    "Mg": "2.0",
+    "Na": "6",
+    "K": "2",
+    "Cu": "4.7",
+    "Zn": "19",
+    "P": "11",
+    "Fe": "1.0",
+    "Mn": "0.010",
+    "Cr": "0.02",
+    "Se": "0.04",
+    "Co": "0.002",
+    "Mo": "0.002",
+    "S": "4600"
+  },
+  "toxic_metals": {
+    "As": "0.0060",
+    "Hg": "0.001",
+    "Cd": "0.02",
+    "Pb": "0.020",
+    "Al": "1.0"
+  },
+  "provenance": {
+    "source": "https://www.traceelements.com/docs/Graph.pdf current row. B and U were N/A and antimony was below calibration, so those three are omitted.",
+    "entered_by": "fixture"
+  }
+}
