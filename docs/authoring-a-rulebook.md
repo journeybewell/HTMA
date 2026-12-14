@@ -15,4 +15,6 @@ uv run pytest
 
 Pattern text must describe a measurement. The loader rejects second-person address and wording that tells the reader to take a supplement.
 
+Optional `literature_notes` on a pattern are for `--literature-notes`. Each item needs `kind` (`association` or `approach`), `text`, and `citation`. The citation must already be in the file and must have a title, a URL, and an accessed date. The text must start with `ARL literature describes`, `ARL literature discusses`, or the same form for `Wilson` or `TEI`. Write only what you have just read on that page. Quote or closely paraphrase. Say what the source associates with the pattern, and which general nutritional approaches it discusses. Do not apply the words to a person, and do not copy a dose or an individualized diet, supplement, or protocol. If you cannot verify the page, leave the pattern without notes. The report lists those patterns.
+
 Do not encode a cutoff that depends on sex. Until the expression language has a sex qualifier, that rule stays out of the file. A missing mineral must make the pattern indeterminate, not a guessed status.

@@ -34,6 +34,16 @@ class Ideal(BaseModel):
     note: str | None = None
 
 
+class LiteratureNote(BaseModel):
+    """A cited paraphrase. It is about the source, not about a person."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    citation_id: str
+    kind: Literal["association", "approach"]
+    text: str
+
+
 class PatternRule(BaseModel):
     model_config = ConfigDict(frozen=True, arbitrary_types_allowed=True, extra="forbid")
 
@@ -46,6 +56,7 @@ class PatternRule(BaseModel):
     description: str
     when: Expr
     citations: tuple[str, ...] = Field(min_length=1)
+    literature_notes: tuple[LiteratureNote, ...] = ()
 
 
 class Rulebook(BaseModel):

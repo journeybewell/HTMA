@@ -24,6 +24,14 @@ Trace Elements oxidation rules in this project are a two-ratio approximation. Th
 
 A finding marked near threshold is within a configurable fraction of its cutoff. The default is 10 percent of the absolute cutoff (`--near-margin 0.10`). That width is a project convention. No source used here publishes it. Present and absent do not change. ARL's calcium shell page says "above or close to 100 mg%" and gives no width, so 98 mg% stays absent and is flagged near threshold at the default.
 
+`--literature-notes` is off unless requested. When on, present patterns can include two kinds of sentence: what the cited page associates with the pattern, and which general nutritional approaches that page discusses. The wording is "ARL literature describes/discusses" or "Wilson literature describes/discusses". Notes are for qualified practitioners. They are not applied to the person as a diagnosis, and they omit doses and individualized instructions. Checked 2026-12-14 against the citation URL on each note.
+
+Patterns with no verified literature note, and why:
+
+| Rulebook | Pattern | Why it is omitted |
+|---|---|---|
+| `tei/2020.1` and `tei/1985-1993` | `oxidation.fast`, `oxidation.slow`, `oxidation.mixed` | The encoded rule is a two-ratio approximation. The 1989 and March-April 2020 newsletters name Fast 1-4 and Slow 1-4 and do not publish numeric cutoffs or a nutritional program for this approximation. ARL's oxidation-page diet is for the ARL cutoffs, so it is not copied onto the TEI rules. |
+
 `tei/1985-1993` level means are Table 1 of the June/July 1993 newsletter (calcium 42, iron 2.8, manganese 0.15). The PRD's older column says iron 2.2 and manganese 1.5; the table is what this file uses. `tei/2020.1` ratio ideals are the Nov-Dec 2010 newsletter. Its level ideals are the PRD's 2020 column and are marked `needs-source`.
 
 Ideals marked `needs-source` were not confirmed on a live primary page during authoring. Evaluation output repeats that warning.

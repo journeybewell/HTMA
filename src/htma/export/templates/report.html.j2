@@ -155,6 +155,27 @@
     </p>
   {% endfor %}
 
+  {% if literature_block %}
+  <h2>Practitioner literature notes</h2>
+  <p class="disclaimer">{{ literature_block.notice }}</p>
+  {% for item in literature_block.present %}
+    <h3>{{ item.name }}</h3>
+    {% for note in item.notes %}
+      <p>{{ note.text }}</p>
+      {% if note.citation %}
+      <p>Source: <a href="{{ note.citation.url }}">{{ note.citation.title }}</a>, accessed {{ note.citation.accessed }}.</p>
+      {% endif %}
+    {% endfor %}
+  {% endfor %}
+  <p>Patterns without a verified literature note:
+    {% if literature_block.patterns_without_a_verified_note %}
+      {{ literature_block.patterns_without_a_verified_note | join('; ') }}
+    {% else %}
+      none
+    {% endif %}
+  </p>
+  {% endif %}
+
   {% if agreement %}
   <h2>Cross-rulebook agreement</h2>
   <ul>

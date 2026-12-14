@@ -17,12 +17,23 @@ def near_note(fraction: Decimal = DEFAULT_NEAR_FRACTION) -> str:
     )
 
 
+LITERATURE_NOTICE = (
+    "Practitioner literature notes. For qualified practitioners. "
+    "Each sentence is what the cited source associates with the pattern name, "
+    "or a general nutritional approach that source discusses. "
+    "These notes are not a diagnosis of this person and they are not "
+    "individualized supplement, dose, diet, or protocol instructions. "
+    "Specific doses are omitted."
+)
+
+
 def render_text(
     result: EvaluationResult,
     rulebook: Rulebook,
     *,
     agreement: list[str] | None = None,
     near_fraction: Decimal = DEFAULT_NEAR_FRACTION,
+    literature_notes: bool = False,
 ) -> str:
     """Literature reading of one panel. No disease name is applied to a person."""
     lines = [result.disclaimer.text, "", _header(result), "", "Minerals (mg%)"]
@@ -60,6 +71,9 @@ def render_text(
                 for cite in finding.citations
             )
             lines.append(f"  Sources: {cites}")
+        lines.append("")
+    if literature_notes:
+        lines.extend(literature_lines(result, rulebook))
         lines.append("")
     if agreement:
         lines.append("Cross-rulebook agreement")
@@ -185,6 +199,72 @@ def _quality_notes(result: EvaluationResult) -> list[str]:
     for line in missing:
         notes.append(f"missing comparison: {line}")
     return notes
+
+
+def literature_lines(result: EvaluationResult, rulebook: Rulebook) -> list[str]:
+    """Present-pattern notes, then the names of patterns that have none."""
+    lines = ["Practitioner literature notes", LITERATURE_NOTICE, ""]
+    by_id = {item.id: item for item in rulebook.patterns}
+    citations = {item.id: item for item in rulebook.citations}
+    omitted: list[str] = []
+    for finding in result.findings:
+        pattern = by_id.get(finding.pattern_id)
+        notes = () if pattern is None else pattern.literature_notes
+        if not notes:
+            omitted.append(finding.name)
+            continue
+        if finding.status != "present":
+            continue
+        lines.append(finding.name)
+        for note in notes:
+            cite = citations.get(note.citation_id)
+            lines.append(f"  {note.text.strip()}")
+            if cite is not None and cite.url:
+                accessed = "" if cite.accessed is None else cite.accessed.isoformat()
+                lines.append(f"  Source: {cite.title} ({cite.url}), accessed {accessed}")
+        lines.append("")
+    listed = "; ".join(omitted) if omitted else "none"
+    lines.append(f"Patterns without a verified literature note: {listed}")
+    return lines
+
+
+def literature_payload(result: EvaluationResult, rulebook: Rulebook) -> dict[str, object]:
+    """JSON block added only when --literature-notes is set."""
+    by_id = {item.id: item for item in rulebook.patterns}
+    citations = {item.id: item for item in rulebook.citations}
+    present: list[dict[str, object]] = []
+    omitted: list[str] = []
+    for finding in result.findings:
+        pattern = by_id.get(finding.pattern_id)
+        notes = () if pattern is None else pattern.literature_notes
+        if not notes:
+            omitted.append(finding.name)
+            continue
+        if finding.status != "present":
+            continue
+        rendered = []
+        for note in notes:
+            cite = citations.get(note.citation_id)
+            rendered.append(
+                {
+                    "kind": note.kind,
+                    "text": note.text.strip(),
+                    "citation": None
+                    if cite is None
+                    else {
+                        "id": cite.id,
+                        "title": cite.title,
+                        "url": cite.url,
+                        "accessed": cite.accessed,
+                    },
+                }
+            )
+        present.append({"pattern_id": finding.pattern_id, "name": finding.name, "notes": rendered})
+    return {
+        "notice": LITERATURE_NOTICE,
+        "present": present,
+        "patterns_without_a_verified_note": omitted,
+    }
 
 
 def missing_analyte_notes(result: EvaluationResult, rulebook: Rulebook) -> list[str]:

@@ -22,7 +22,7 @@ from htma.core.jsonutil import dumps, dumps_data
 from htma.core.panel import PanelError, load_panel
 from htma.export.fhir import to_fhir
 from htma.export.html import render_html
-from htma.export.text import agreement_lines
+from htma.export.text import agreement_lines, literature_payload
 from htma.export.text import render_text as render_report
 from htma.models.issues import Issue
 from htma.models.panel import Panel
@@ -63,6 +63,11 @@ def evaluate(
         "--near-margin",
         help="Fraction of the cutoff called near threshold. A project convention.",
     ),
+    literature_notes: bool = typer.Option(
+        False,
+        "--literature-notes",
+        help="Add cited practitioner notes. Not a diagnosis or a protocol.",
+    ),
 ) -> None:
     """Evaluate a panel and print the findings."""
     chosen = resolve_format(output_format, sys.stdout)
@@ -89,11 +94,27 @@ def evaluate(
     result = run(loaded, book, panel_warnings=warnings, near_fraction=fraction)
     agreement = _agreement(loaded, book, fraction)
     if chosen == "html":
-        text = render_html(result, book, agreement=agreement, near_fraction=fraction)
+        text = render_html(
+            result,
+            book,
+            agreement=agreement,
+            near_fraction=fraction,
+            literature_notes=literature_notes,
+        )
     elif chosen == "fhir":
         text = dumps_data(to_fhir(result, loaded, book))
     elif chosen == "text":
-        text = render_report(result, book, agreement=agreement, near_fraction=fraction)
+        text = render_report(
+            result,
+            book,
+            agreement=agreement,
+            near_fraction=fraction,
+            literature_notes=literature_notes,
+        )
+    elif literature_notes:
+        data = result.model_dump(mode="python")
+        data["practitioner_literature_notes"] = literature_payload(result, book)
+        text = dumps_data(data)
     else:
         text = dumps(result)
     if not text.endswith("\n"):
@@ -137,6 +158,7 @@ def demo(
         None, "--format", "-f", help="text, json, html, or fhir. Terminal default is text."
     ),
     near_margin: str = typer.Option("0.10", "--near-margin"),
+    literature_notes: bool = typer.Option(False, "--literature-notes"),
 ) -> None:
     """Evaluate the bundled Appendix D panel under arl/2024.1."""
     panel_path = _demo_panel()
@@ -150,11 +172,27 @@ def demo(
     result = run(panel, book, panel_warnings=warnings, near_fraction=fraction)
     agreement = _agreement(panel, book, fraction)
     if chosen == "html":
-        text = render_html(result, book, agreement=agreement, near_fraction=fraction)
+        text = render_html(
+            result,
+            book,
+            agreement=agreement,
+            near_fraction=fraction,
+            literature_notes=literature_notes,
+        )
     elif chosen == "fhir":
         text = dumps_data(to_fhir(result, panel, book))
     elif chosen == "text":
-        text = render_report(result, book, agreement=agreement, near_fraction=fraction)
+        text = render_report(
+            result,
+            book,
+            agreement=agreement,
+            near_fraction=fraction,
+            literature_notes=literature_notes,
+        )
+    elif literature_notes:
+        data = result.model_dump(mode="python")
+        data["practitioner_literature_notes"] = literature_payload(result, book)
+        text = dumps_data(data)
     else:
         text = dumps(result)
     if not text.endswith("\n"):
