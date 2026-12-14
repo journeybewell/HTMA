@@ -73,7 +73,7 @@ def evaluate(
             typer.echo(f"error  {item.path or '<rulebook>'}  {item.message}", err=True)
         raise typer.Exit(code=EXIT_VALIDATION) from exc
     result = run(loaded, book, panel_warnings=warnings)
-    text = dumps(result) if output_format == "json" else render_html(result)
+    text = dumps(result) if output_format == "json" else render_html(result, book)
     if not text.endswith("\n"):
         text += "\n"
     _emit(text, output)
@@ -122,8 +122,9 @@ def demo(
         typer.echo(f"Unknown format {output_format!r}. Use json or html.", err=True)
         raise typer.Exit(code=EXIT_VALIDATION)
     panel, warnings = load_panel(panel_path)
-    result = run(panel, load_rulebook("arl/2024.1"), panel_warnings=warnings)
-    text = render_html(result) if output_format == "html" else dumps(result)
+    book = load_rulebook("arl/2024.1")
+    result = run(panel, book, panel_warnings=warnings)
+    text = render_html(result, book) if output_format == "html" else dumps(result)
     if not text.endswith("\n"):
         text += "\n"
     typer.echo(text, nl=False)

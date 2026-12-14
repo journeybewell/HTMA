@@ -2,61 +2,150 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>HTMA patterns — {{ result.panel_id }}</title>
+  <title>HTMA patterns — {{ result.rulebook.id }}/{{ result.rulebook.version }}</title>
   <style>
-    body { font-family: Georgia, serif; max-width: 46rem; margin: 2rem auto; line-height: 1.45; color: #1a1a1a; }
+    :root { color-scheme: light; }
+    body {
+      font-family: Georgia, "Times New Roman", serif;
+      max-width: 48rem;
+      margin: 2rem auto;
+      line-height: 1.45;
+      color: #111;
+      background: #fff;
+    }
     h1 { font-size: 1.4rem; }
-    .disclaimer { border: 3px solid #1a1a1a; padding: 0.8rem 1rem; margin: 1rem 0 1.5rem; }
+    h2 { font-size: 1.15rem; margin-top: 1.6rem; }
+    .disclaimer { border: 3px solid #111; padding: 0.8rem 1rem; margin: 0 0 1.4rem; }
     table { border-collapse: collapse; width: 100%; margin: 0.5rem 0 1.2rem; }
-    th, td { border: 1px solid #1a1a1a; padding: 0.3rem 0.5rem; text-align: left; vertical-align: top; }
-    .status { font-variant: small-caps; letter-spacing: 0.04em; }
-    a { color: #1a1a1a; }
+    th, td { border: 1px solid #111; padding: 0.35rem 0.5rem; text-align: left; vertical-align: top; }
+    a { color: #111; }
+    .chart { list-style: none; padding: 0; margin: 0; }
+    .chart li { margin: 0 0 0.9rem; }
+    .chart .label { display: flex; justify-content: space-between; gap: 1rem; font-size: 0.95rem; }
+    .track {
+      position: relative;
+      height: 0.85rem;
+      margin-top: 0.2rem;
+      border: 2px solid #111;
+      background: #fff;
+    }
+    .fill {
+      height: 100%;
+      background: #111;
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+    }
+    .tick {
+      position: absolute;
+      top: -0.35rem;
+      bottom: -0.35rem;
+      width: 0;
+      border-left: 3px solid #111;
+    }
+    .tick span {
+      position: absolute;
+      top: -1.05rem;
+      left: -1.2rem;
+      font-size: 0.75rem;
+      font-weight: bold;
+    }
     @media print {
       body { margin: 0.5in; }
       a { text-decoration: none; }
+      .track, .fill, .tick { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
     }
   </style>
 </head>
 <body>
-  <p class="disclaimer">
+  <p class="disclaimer" role="note">
     <strong>Disclaimer (version {{ result.disclaimer.version }}).</strong>
     {{ result.disclaimer.text }}
   </p>
   <h1>Patterns under {{ result.rulebook.id }}/{{ result.rulebook.version }}</h1>
   <p>Panel {{ result.panel_id }}. Engine {{ result.engine_version }}.
-    Values below are milligrams percent. This page has no bar chart; that view comes later.</p>
+    Bars show the measured value in milligrams percent. The tick labeled ideal is the rulebook ideal.
+    The words below ideal, at ideal, and above ideal state the same comparison.</p>
+
+  <h2>Minerals</h2>
+  <ul class="chart">
+  {% for row in minerals %}
+    <li>
+      <div class="label">
+        <span>{{ row.symbol }} {{ row.value }} mg%</span>
+        <span>{% if row.ideal %}ideal {{ row.ideal }} mg%, {% endif %}{{ row.relation }}</span>
+      </div>
+      <div class="track" role="img" aria-label="{{ row.symbol }} {{ row.value }} milligrams percent, {{ row.relation }}">
+        <div class="fill" style="width: {{ row.value_pct }}%"></div>
+        {% if row.ideal_pct %}
+        <div class="tick" style="left: {{ row.ideal_pct }}%"><span>ideal</span></div>
+        {% endif %}
+      </div>
+    </li>
+  {% else %}
+    <li>No mineral values on this panel.</li>
+  {% endfor %}
+  </ul>
+
+  {% if toxics %}
+  <h2>Toxic metals</h2>
+  <ul class="chart">
+  {% for row in toxics %}
+    <li>
+      <div class="label">
+        <span>{{ row.symbol }} {{ row.value }} mg%</span>
+        <span>{% if row.ideal %}ideal {{ row.ideal }} mg%, {% endif %}{{ row.relation }}</span>
+      </div>
+      <div class="track">
+        <div class="fill" style="width: {{ row.value_pct }}%"></div>
+        {% if row.ideal_pct %}
+        <div class="tick" style="left: {{ row.ideal_pct }}%"><span>ideal</span></div>
+        {% endif %}
+      </div>
+    </li>
+  {% endfor %}
+  </ul>
+  {% endif %}
 
   <h2>Ratios</h2>
   <table>
-    <thead><tr><th>Ratio</th><th>Value</th><th>Ideal</th><th>Percent of ideal</th></tr></thead>
+    <thead><tr><th>Ratio</th><th>Measured</th><th>Ideal</th><th>Percent of ideal</th></tr></thead>
     <tbody>
     {% for ratio in result.ratios %}
       <tr>
         <td>{{ ratio.id }}</td>
         <td>{{ ratio.value if ratio.value is not none else "not computed" }}</td>
         <td>{{ ratio.ideal }}</td>
-        <td>{{ ratio.percent_of_ideal if ratio.percent_of_ideal is not none else "—" }}</td>
+        <td>{{ ratio.percent_of_ideal if ratio.percent_of_ideal is not none else "not computed" }}</td>
       </tr>
     {% endfor %}
     </tbody>
   </table>
 
-  <h2>Patterns</h2>
-  {% for finding in result.findings %}
-    <h3>{{ finding.name }} — <span class="status">{{ finding.status }}</span></h3>
-    <p>{{ finding.description }}</p>
-    <p>Scientific status: {{ finding.scientific_status }}. Severity: {{ finding.severity }}.</p>
-    <ul>
-    {% for piece in finding.evidence %}
-      <li>{{ piece.expr }} → {{ piece.actual if piece.actual is not none else "missing" }}, {{ "true" if piece.result is true else ("false" if piece.result is false else "indeterminate") }}</li>
+  <h2>Patterns present</h2>
+  {% if present %}
+    {% for finding in present %}
+      <h3>{{ finding.name }}</h3>
+      <p>{{ finding.description }}</p>
+      <p>Status: present. Scientific status: {{ finding.scientific_status }}. Severity: {{ finding.severity }}.</p>
+      <p>Sources:
+      {% for citation in finding.citations %}
+        {% if citation.url %}<a href="{{ citation.url }}">{{ citation.title }}</a>{% else %}{{ citation.title }}{% endif %}{% if not loop.last %}; {% endif %}
+      {% endfor %}
+      </p>
     {% endfor %}
-    </ul>
-    <p>Sources:
-    {% for citation in finding.citations %}
-      <a href="{{ citation.url }}">{{ citation.title }}</a>{% if not loop.last %}; {% endif %}
+  {% else %}
+    <p>No pattern in this rulebook is present.</p>
+  {% endif %}
+
+  <h2>All pattern statuses</h2>
+  <table>
+    <thead><tr><th>Pattern</th><th>Status</th></tr></thead>
+    <tbody>
+    {% for finding in result.findings %}
+      <tr><td>{{ finding.name }}</td><td>{{ finding.status }}</td></tr>
     {% endfor %}
-    </p>
-  {% endfor %}
+    </tbody>
+  </table>
 
   {% if result.diagnostics %}
   <h2>Notes</h2>

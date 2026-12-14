@@ -39,10 +39,14 @@ def test_html_is_self_contained_and_fhir_is_refused(tmp_path: Path) -> None:
     assert html.exit_code == 0, html.stderr
     text = (tmp_path / "out.html").read_text(encoding="utf-8")
     assert "Disclaimer" in text
+    assert text.index("Disclaimer") < text.index("Patterns present")
     assert "Fast Oxidation" in text
+    assert "ideal" in text
+    assert "above ideal" in text or "below ideal" in text or "at ideal" in text
     assert "present" in text
     assert "<script" not in text
     assert "http" not in text.split("<body>", 1)[0]
+    assert "#111" in text and "#fff" in text
     fhir = runner.invoke(app, ["evaluate", str(panel), "--format", "fhir"])
     assert fhir.exit_code == 4
     assert "not in this release" in fhir.stderr
