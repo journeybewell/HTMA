@@ -125,3 +125,8 @@ name = "Renderers do not import the CLI"
 type = "forbidden"
 source_modules = ["htma.export"]
 forbidden_modules = ["htma.cli"]
+
+[dependency-groups]
+dev = [
+    "fhir-resources>=8.4.0",
+]

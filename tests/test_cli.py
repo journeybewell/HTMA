@@ -48,8 +48,8 @@ def test_html_is_self_contained_and_fhir_is_refused(tmp_path: Path) -> None:
     assert "http" not in text.split("<body>", 1)[0]
     assert "#111" in text and "#fff" in text
     fhir = runner.invoke(app, ["evaluate", str(panel), "--format", "fhir"])
-    assert fhir.exit_code == 4
-    assert "not in this release" in fhir.stderr
+    assert fhir.exit_code == 0, fhir.stderr
+    assert '"resourceType": "Bundle"' in fhir.stdout
 
 
 def test_validate_list_and_missing_files() -> None:

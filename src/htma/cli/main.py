@@ -11,12 +11,13 @@ from pathlib import Path
 
 import typer
 
-from htma.cli.codes import EXIT_NOT_FOUND, EXIT_UNSUPPORTED, EXIT_VALIDATION
+from htma.cli.codes import EXIT_NOT_FOUND, EXIT_VALIDATION
 from htma.core.check import RulebookError
 from htma.core.diff import compare, render_text
 from htma.core.engine import run
-from htma.core.jsonutil import dumps
+from htma.core.jsonutil import dumps, dumps_data
 from htma.core.panel import PanelError, load_panel
+from htma.export.fhir import to_fhir
 from htma.export.html import render_html
 from htma.models.issues import Issue
 from htma.rulebook.load import list_rulebooks, load_rulebook, rulebook_roots
@@ -50,11 +51,8 @@ def evaluate(
     ),
 ) -> None:
     """Evaluate a panel and print the findings."""
-    if output_format == "fhir":
-        typer.echo("FHIR export is not in this release.", err=True)
-        raise typer.Exit(code=EXIT_UNSUPPORTED)
-    if output_format not in {"json", "html"}:
-        typer.echo(f"Unknown format {output_format!r}. Use json or html.", err=True)
+    if output_format not in {"json", "html", "fhir"}:
+        typer.echo(f"Unknown format {output_format!r}. Use json, html, or fhir.", err=True)
         raise typer.Exit(code=EXIT_VALIDATION)
     try:
         loaded, warnings = load_panel(panel)
@@ -73,7 +71,12 @@ def evaluate(
             typer.echo(f"error  {item.path or '<rulebook>'}  {item.message}", err=True)
         raise typer.Exit(code=EXIT_VALIDATION) from exc
     result = run(loaded, book, panel_warnings=warnings)
-    text = dumps(result) if output_format == "json" else render_html(result, book)
+    if output_format == "html":
+        text = render_html(result, book)
+    elif output_format == "fhir":
+        text = dumps_data(to_fhir(result, loaded, book))
+    else:
+        text = dumps(result)
     if not text.endswith("\n"):
         text += "\n"
     _emit(text, output)
@@ -111,20 +114,22 @@ def list_rulebooks_cmd() -> None:
 
 @app.command()
 def demo(
-    output_format: str = typer.Option("json", "--format", "-f", help="json or html."),
+    output_format: str = typer.Option("json", "--format", "-f", help="json, html, or fhir."),
 ) -> None:
     """Evaluate the bundled Appendix D panel under arl/2024.1."""
     panel_path = _demo_panel()
-    if output_format == "fhir":
-        typer.echo("FHIR export is not in this release.", err=True)
-        raise typer.Exit(code=EXIT_UNSUPPORTED)
-    if output_format not in {"json", "html"}:
-        typer.echo(f"Unknown format {output_format!r}. Use json or html.", err=True)
+    if output_format not in {"json", "html", "fhir"}:
+        typer.echo(f"Unknown format {output_format!r}. Use json, html, or fhir.", err=True)
         raise typer.Exit(code=EXIT_VALIDATION)
     panel, warnings = load_panel(panel_path)
     book = load_rulebook("arl/2024.1")
     result = run(panel, book, panel_warnings=warnings)
-    text = render_html(result, book) if output_format == "html" else dumps(result)
+    if output_format == "html":
+        text = render_html(result, book)
+    elif output_format == "fhir":
+        text = dumps_data(to_fhir(result, panel, book))
+    else:
+        text = dumps(result)
     if not text.endswith("\n"):
         text += "\n"
     typer.echo(text, nl=False)

@@ -17,8 +17,12 @@ _CLOSE = "~~"
 
 def dumps(model: BaseModel) -> str:
     """Serialize a model to deterministic, pretty JSON ending in a newline."""
-    payload = _convert(model.model_dump(mode="python"))
-    text = json.dumps(payload, indent=2, ensure_ascii=False)
+    return dumps_data(model.model_dump(mode="python"))
+
+
+def dumps_data(value: object) -> str:
+    """Serialize a plain structure. Decimals become JSON numbers."""
+    text = json.dumps(_convert(value), indent=2, ensure_ascii=False)
     text = re.sub(r'"~~dec:(-?\d+(?:\.\d+)?)~~"', r"\1", text)
     return text + "\n"
 
