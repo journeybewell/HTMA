@@ -1,0 +1,6 @@
+{
+  "schema_version": "1.0",
+  "panel_id": "urn:htma:fixture:fast",
+  "units": "mg_percent",
+  "minerals": {"Ca": "20", "Mg": "6", "Na": "30", "K": "10"}
+}

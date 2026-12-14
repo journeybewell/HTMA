@@ -1,0 +1,6 @@
+{
+  "schema_version": "1.0",
+  "panel_id": "urn:htma:fixture:missing-k",
+  "units": "mg_percent",
+  "minerals": {"Ca": "98.0", "Mg": "4.0", "Na": "11.0"}
+}
