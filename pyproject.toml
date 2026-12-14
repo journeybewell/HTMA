@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "htma-patterns"
-version = "0.1.0a4"
+version = "0.1.0"
 description = "Deterministic rules engine that reports hair tissue mineral patterns described in published literature, with a citation on every finding."
 readme = "README.md"
 requires-python = ">=3.11"

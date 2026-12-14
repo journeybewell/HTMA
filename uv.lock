@@ -549,7 +549,7 @@ wheels = [
 
 [[package]]
 name = "htma-patterns"
-version = "0.1.0a4"
+version = "0.1.0"
 source = { editable = "." }
 dependencies = [
     { name = "jinja2" },

@@ -13,3 +13,5 @@ Interpretation in the Analytical Research Labs literature is mostly about ratios
 A ratio that lands on 4.00 or 4.17 matches none of those clauses. The numbers come from ARL's oxidation article, linked from the rulebook. Trace Elements publishes different ratio ideals (Ca/K 4.2 and Na/Mg 4 in its 2010 newsletter). Those live in the TEI rulebooks.
 
 The other ARL patterns in this release are four lows (all four macros below ideal), four highs (all four above ideal), a calcium shell at 100 mg%, sympathetic dominance as a sodium/potassium ratio above its ideal, and a bowl (Ca/Mg above 9.5 and Na/K below 2.5). Sex-specific shell cutoffs are not evaluated.
+
+The HTML report draws one bar per mineral with an ideal tick and the words below, at, or above ideal. The FHIR export is a collection bundle: one DiagnosticReport coded as LOINC 76770-7 and one Observation per mineral, in mg/g.

@@ -8,7 +8,7 @@ from htma.core.elements import canonical_symbol
 
 
 def test_version_and_layers_import() -> None:
-    assert htma_pkg.__version__ == "0.1.0a4"
+    assert htma_pkg.__version__ == "0.1.0"
 
     assert htma.export.__doc__
     assert htma.rulebook.__doc__
